@@ -608,15 +608,6 @@ $Hw = Get-KurodmentHardware
                   </StackPanel>
                 </Grid>
               </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="KEROSENE (MOD MENU)" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<TextBlock Text="Not installed and not part of Kurodment. If you want it yourself, get Kerosene's larp zip from its own page and read its instructions; nothing here touches it." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><StackPanel Orientation="Horizontal"><Button x:Name="BtnKerosene" Content="HOW TO ADD KEROSENE" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
             </StackPanel>
           </ScrollViewer>
         </Grid>
@@ -644,7 +635,7 @@ $names = @('TitleBar','HdrHwLabel','BtnMin','BtnClose','NavCore','NavNv','NavTes
     'PageCore','PageNv','PageTest','PageCache','PageTools','BtnBrowseGame','LblTitleDetected','LblLaunchSummary','LblFirstStart',
     'BtnLaunch','BtnPrecompileCore','BtnSaveCore','BtnOpenLogsCore','BtnShaderHeap','LblShaderHeap',
     'BtnBrowseCache','BtnOpenCache','LblCacheStats','BtnRefreshCache','BtnPrecompileMgr',
-    'BtnBench','BtnFpsReport','BtnAbReport','BtnDiagReport','BtnOpenLogs','BtnOpenData','BtnOpenRoot','BtnZipLogs','BtnKerosene',
+    'BtnBench','BtnFpsReport','BtnAbReport','BtnDiagReport','BtnOpenLogs','BtnOpenData','BtnOpenRoot','BtnZipLogs',
     'FooterLeft','FooterRight') + @($ComboDefs.Keys) + @($TextDefs.Keys)
 foreach ($n in $names) { $Ui[$n] = Find $n; if (-not $Ui[$n]) { throw "launcher window has no control $n" } }
 
@@ -823,9 +814,6 @@ $Ui.BtnZipLogs.Add_Click({
         $out = & $ExePath zip-logs 2>&1 | Out-String
         [void](Show-Message ($out.Trim()))
     } catch { [void](Show-Message "Log zip: $($_.Exception.Message)" 'Warning') }
-})
-$Ui.BtnKerosene.Add_Click({
-    [void](Show-Message ("Kerosene (the mod menu) is not part of Kurodment and nothing here installs it.`n`nIf you want it: take Kerosene's larp zip from its own page, read its instructions, and copy what it asks for into bin\ yourself. Its hotkeys may meet Kurodment's (F9 panel, F10 menu); keep a copy of bin\ first."))
 })
 
 # Rows that change the summary
