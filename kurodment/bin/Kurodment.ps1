@@ -42,6 +42,8 @@ $Defaults = [ordered]@{
     ChildGuard       = 'F10 / default'
     Diag             = 'Off'
     PerfLog          = 'Off'
+    LogDetail        = 'Key lines'
+    Traffic          = 'Off'
     Report           = 'On'
     ExtraEnv         = ''
 }
@@ -82,6 +84,8 @@ $ComboDefs = [ordered]@{
     CmbReport          = @{ K = 'Report';          I = @('On', 'Off') }
     CmbDiag            = @{ K = 'Diag';            I = @('On', 'Off') }
     CmbPerfLog         = @{ K = 'PerfLog';         I = @('Off', 'On', 'Full') }
+    CmbTraffic         = @{ K = 'Traffic';         I = @('Off', 'On') }
+    CmbLogDetail       = @{ K = 'LogDetail';       I = @('Key lines', 'Everything') }
 }
 foreach ($m in $script:KurodmentMap) {
     if ($m.F10) { $ComboDefs["Cmb$($m.Key)"] = @{ K = $m.Key; I = @($m.Map.Keys) } }
@@ -127,7 +131,10 @@ function Invoke-KurodmentPrecompile {
     Set-Location $RootDir
     Write-Host "Kurodment precompile ($($S.PrecompileScope)): $($a -join ' ')"
     # The program's own output goes to the window (Out-Host), not into what this function returns: only the exit code does.
-    & $ExePath @a | Out-Host
+    $plog = Join-Path (Join-Path $RootDir 'logs') 'precompile.log'
+    New-Item -ItemType Directory -Force -Path (Split-Path $plog) | Out-Null
+    [IO.File]::WriteAllText($plog, '')
+    & $ExePath @a | ForEach-Object { $line = [string]$_; try { [IO.File]::AppendAllText($plog, $line + "`r`n") } catch { }; $line } | Out-Host
     $code = $LASTEXITCODE
     return [int]$code
 }
@@ -156,6 +163,9 @@ function Invoke-KurodmentRun {
     Write-Host "game: $($S.GameDir), console: $(if ($series) { $series } else { 'series-x' }), log: $log"
     $p = Start-Process -FilePath $ExePath -ArgumentList $argsList -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
     $null = $p.Handle
+    if ($S.Traffic -eq 'On' -and (Test-Path -LiteralPath (Join-Path $BinDir 'traffic.ps1'))) {
+        Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $BinDir 'traffic.ps1')`"", '-ProcessId', $p.Id | Out-Null
+    }
     $p.WaitForExit()
     if (Test-Path "$log.err") { Get-Content "$log.err" | Add-Content $log; Remove-Item -LiteralPath "$log.err" }
     Write-Host "exit $($p.ExitCode)"
@@ -187,7 +197,7 @@ if ($Run) {
 }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
-$Hw = Get-KurodmentHardware
+$Hw = Get-KurodmentHardwareCached $RootDir
 
 [xml]$Xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Kurodment" Width="1040" Height="920" MinWidth="880" MinHeight="600"
@@ -341,6 +351,20 @@ $Hw = Get-KurodmentHardware
       </Setter>
     </Style>
 
+    <Style x:Key="LogBox" TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border Background="#FBFBFB" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Stretch"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style TargetType="ComboBoxItem">
       <Setter Property="Padding" Value="10,6"/>
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
@@ -433,7 +457,7 @@ $Hw = Get-KurodmentHardware
       </Border>
 
       <Grid Grid.Column="1">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCore"><StackPanel Margin="28,24,28,24"><TextBlock Text="Launch" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Paths" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Game folder (the one with game_scarlett_master.exe)" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtGameDir" /><Button x:Name="BtnBrowseGame" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblTitleDetected" Style="{StaticResource Ok}" /></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Console the game sees" /><ComboBox x:Name="CmbConsole" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Series S: lighter, smoother on most PCs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Intro video" /><ComboBox x:Name="CmbIntro" /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame rate the game aims for" /><ComboBox x:Name="CmbFrameRate" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="The title is 30; F10 can still cap it." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile before each play" /><ComboBox x:Name="CmbPrecompile" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Auto: only when something changed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile scope" /><ComboBox x:Name="CmbPrecompileScope" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="PRECOMPILE PIPELINES button and Auto." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipelines made at the start" /><ComboBox x:Name="CmbPipelinePreload" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Drawn: those drawn in earlier runs." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Recommended for this PC" /><TextBlock x:Name="LblRecommended" Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" /><WrapPanel><Button x:Name="BtnRecommended" Style="{StaticResource Secondary}" Content="Apply recommended settings" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Summary" /><TextBlock x:Name="LblLaunchSummary" Margin="0,0,0,14" TextWrapping="Wrap" Style="{StaticResource Value}" /><TextBlock x:Name="LblFirstStart" Margin="0,0,0,12" TextWrapping="Wrap" Style="{StaticResource Warn}" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnLaunch" Style="{StaticResource Primary}" Content="Launch game" Margin="0,0,8,8" Width="150" Height="38" /><Button x:Name="BtnPrecompileCore" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /><Button x:Name="BtnSaveCore" Style="{StaticResource Secondary}" Content="Save settings" Margin="0,0,8,8" /><Button x:Name="BtnOpenLogsCore" Style="{StaticResource Secondary}" Content="Open logs folder" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageNv" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="NVIDIA and display" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="DLSS, frame generation and Reflex" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Upscaler, quality, sharpening, frame generation (2x to 4x), Reflex and the frame cap are set in the game, in the F10 menu (Picture page), and kept in data\...\settings.ini: the same values as before, nothing is overwritten here. DLSS frame generation always goes through NVIDIA Streamline (bin\streamline); the files are found by the launcher." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Multi frame generation on RTX 40" /><ComboBox x:Name="CmbMfgUnlock" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: 3x and up with DLSS on RTX 40 cards (NVIDIA model and Streamline changed in memory only). Not needed on RTX 50." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Memory and licences" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Streamed texture budget (MB)" /><TextBox x:Name="TxtStreamBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or a number as 2000 (lower only)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Card memory budget (MB)" /><TextBox x:Name="TxtCardBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or about 2/3 of the VRAM if Committed climbs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Audio DSP passthrough" /><ComboBox x:Name="CmbDsp" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: audio through the DSP blocks the layer cannot compute passes instead of silence." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Add-ons you own (store ids, comma separated)" /><TextBox x:Name="TxtOwned" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Leave out any you do not own." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA driver profile" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Kurodment.exe needs NVIDIA's shader heap setting in its driver profile, once (without it ray tracing can crash the game). Windows asks for administrator rights." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnShaderHeap" Style="{StaticResource Secondary}" Content="Set shader heap (admin)" Margin="0,0,8,8" /><TextBlock x:Name="LblShaderHeap" Margin="0,0,0,8" VerticalAlignment="Center" Style="{StaticResource Desc}" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTest" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Switches" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Switches (also in the game: F10, Kurodment Test page)" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Each row is also a row of the F10 menu, which changes it while the game runs. Here &quot;F10 / default&quot; leaves it to F10 (and to the build's default). A value chosen here is the starting value; a value other than default chosen in F10 wins over it. See TEST-LISTESI.md." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Skip empty lists  (LARP_SKIP_EMPTY_LISTS)" /><ComboBox x:Name="CmbSkipEmptyLists" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Lists that hold nothing are not sent to the GPU." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Async pipeline compile  (LARP_COMPILE_ASYNC)" /><ComboBox x:Name="CmbCompileAsync" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. A draw whose pipeline is not made yet is skipped." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipeline wait budget  (LARP_PIPELINE_WAIT_MS)" /><ComboBox x:Name="CmbPipelineWaitMs" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Per-frame wait for pipelines in ms; Off = unlimited." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Even frame pacing  (LARP_EVEN_PACING)" /><ComboBox x:Name="CmbEvenPacing" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Frames begin at least one interval apart." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame gen camera  (LARP_SL_NEUTRAL_CAMERA)" /><ComboBox x:Name="CmbSlNeutralCamera" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. DLSS frame generation leaves the camera's motion to the motion vectors (less edge ghosting?)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Indirect wait  (LARP_INDIRECT_WAIT)" /><ComboBox x:Name="CmbIndirectWait" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Indirect draws wait for their pipelines: no device-removed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Placed view padding  (LARP_PLACED_PADDING)" /><ComboBox x:Name="CmbPlacedPadding" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Keeps memory flat in long sessions." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="NVIDIA float forms  (LARP_HOST_FLOAT)" /><ComboBox x:Name="CmbHostFloat" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start AND a new precompile: the translated shaders change. No measurement upstream; off." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Child entity guard  (LARP_CHILD_GUARD)" /><ComboBox x:Name="CmbChildGuard" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. On by default; turn off if something misbehaves." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Tiled shadow form  (LARP_TILED_SHADOWS)" /><ComboBox x:Name="CmbTiledShadows" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Pairs: no blocks in local-light shadows. Precompile after a change." /></StackPanel></UniformGrid></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCache" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Cache" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Shader and pipeline cache" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Cache folder" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtCacheDir" /><Button x:Name="BtnBrowseCache" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /><Button x:Name="BtnOpenCache" Style="{StaticResource Secondary}" Content="Open" Grid.Column="2" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblCacheStats" Margin="0,0,0,10" Style="{StaticResource Value}" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="The cache is Kurodment's own: translated shaders, pipelines, the DirectStorage cache. It is never repaired or rewritten by the launcher. When the translation changes (a new build, a changed Tiled shadow form) the next PRECOMPILE PIPELINES makes the new ones; old ones stay until you delete the folder." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnRefreshCache" Style="{StaticResource Secondary}" Content="Scan" Margin="0,0,8,8" /><Button x:Name="BtnPrecompileMgr" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTools" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Tools" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="After a run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Write reports after the game" /><ComboBox x:Name="CmbReport" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="fps-report, ab-report, diag-report (as series-s did)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Measure the run (diag)" /><ComboBox x:Name="CmbDiag" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="CPU sampler minute 2-12, card time by pass." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Timing reports in the log" /><ComboBox x:Name="CmbPerfLog" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Off, On, Full (card time by pass too)." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Extra switches  NAME=value,NAME=value  (only LARP_*)" /><TextBox x:Name="TxtExtraEnv" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="They win over every row. The four old extra_env values are rows of 03 now." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Measure and report" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Starts the game by itself, presses through the menus, measures 90 seconds in the world and writes the result to logs\fps-history.csv. It takes over the screen for about 4 minutes. Asked before it starts." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnBench" Style="{StaticResource Secondary}" Content="Run bench (about 4 min)" Margin="0,0,8,8" /><Button x:Name="BtnFpsReport" Style="{StaticResource Secondary}" Content="FPS report" Margin="0,0,8,8" /><Button x:Name="BtnAbReport" Style="{StaticResource Secondary}" Content="A/B report" Margin="0,0,8,8" /><Button x:Name="BtnDiagReport" Style="{StaticResource Secondary}" Content="Diagnostics report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Folders and logs" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnOpenLogs" Style="{StaticResource Secondary}" Content="Open logs" Margin="0,0,8,8" /><Button x:Name="BtnOpenData" Style="{StaticResource Secondary}" Content="Open saves and data" Margin="0,0,8,8" /><Button x:Name="BtnOpenRoot" Style="{StaticResource Secondary}" Content="Open install folder" Margin="0,0,8,8" /><Button x:Name="BtnZipLogs" Style="{StaticResource Secondary}" Content="Zip logs for a report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCore"><StackPanel Margin="28,24,28,24"><TextBlock Text="Launch" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Paths" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Game folder (the one with game_scarlett_master.exe)" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtGameDir" /><Button x:Name="BtnBrowseGame" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblTitleDetected" Style="{StaticResource Ok}" /></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Console the game sees" /><ComboBox x:Name="CmbConsole" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Series S: lighter, smoother on most PCs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Intro video" /><ComboBox x:Name="CmbIntro" /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame rate the game aims for" /><ComboBox x:Name="CmbFrameRate" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="The title is 30; F10 can still cap it." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile before each play" /><ComboBox x:Name="CmbPrecompile" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Auto: only when something changed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile scope" /><ComboBox x:Name="CmbPrecompileScope" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="PRECOMPILE PIPELINES button and Auto." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipelines made at the start" /><ComboBox x:Name="CmbPipelinePreload" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Drawn: those drawn in earlier runs." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Recommended for this PC" /><TextBlock x:Name="LblRecommended" Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" /><WrapPanel><Button x:Name="BtnRecommended" Style="{StaticResource Secondary}" Content="Apply recommended settings" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Summary" /><TextBlock x:Name="LblLaunchSummary" Margin="0,0,0,14" TextWrapping="Wrap" Style="{StaticResource Value}" /><TextBlock x:Name="LblFirstStart" Margin="0,0,0,12" TextWrapping="Wrap" Style="{StaticResource Warn}" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnLaunch" Style="{StaticResource Primary}" Content="Launch game" Margin="0,0,8,8" Width="150" Height="38" /><Button x:Name="BtnPrecompileCore" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /><Button x:Name="BtnSaveCore" Style="{StaticResource Secondary}" Content="Save settings" Margin="0,0,8,8" /><Button x:Name="BtnOpenLogsCore" Style="{StaticResource Secondary}" Content="Open logs folder" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Style="{StaticResource CardTitle}" Text="Game log" /><ComboBox x:Name="CmbLogDetail" Grid.Column="1" Width="150" /></Grid><TextBlock x:Name="LblGameStatus" Margin="0,0,0,8" TextWrapping="Wrap" Style="{StaticResource Value}" Text="Press Launch game: the start, the pipelines and the shaders show here." /><TextBox x:Name="TxtGameLog" Style="{StaticResource LogBox}" IsReadOnly="True" Height="260" FontFamily="Consolas" FontSize="11" TextWrapping="NoWrap" AcceptsReturn="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" /></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageNv" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="NVIDIA and display" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="DLSS, frame generation and Reflex" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Upscaler, quality, sharpening, frame generation (2x to 4x), Reflex and the frame cap are set in the game, in the F10 menu (Picture page), and kept in data\...\settings.ini: the same values as before, nothing is overwritten here. DLSS frame generation always goes through NVIDIA Streamline (bin\streamline); the files are found by the launcher." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Multi frame generation on RTX 40" /><ComboBox x:Name="CmbMfgUnlock" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: 3x and up with DLSS on RTX 40 cards (NVIDIA model and Streamline changed in memory only). Not needed on RTX 50." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Memory and licences" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Streamed texture budget (MB)" /><TextBox x:Name="TxtStreamBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or a number as 2000 (lower only)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Card memory budget (MB)" /><TextBox x:Name="TxtCardBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or about 2/3 of the VRAM if Committed climbs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Audio DSP passthrough" /><ComboBox x:Name="CmbDsp" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: audio through the DSP blocks the layer cannot compute passes instead of silence." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Add-ons you own (store ids, comma separated)" /><TextBox x:Name="TxtOwned" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Leave out any you do not own." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA driver profile" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Kurodment.exe needs NVIDIA's shader heap setting in its driver profile, once (without it ray tracing can crash the game). Windows asks for administrator rights." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnShaderHeap" Style="{StaticResource Secondary}" Content="Set shader heap (admin)" Margin="0,0,8,8" /><TextBlock x:Name="LblShaderHeap" Margin="0,0,0,8" VerticalAlignment="Center" Style="{StaticResource Desc}" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTest" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Switches" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Switches (also in the game: F10, Kurodment Test page)" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Each row is also a row of the F10 menu, which changes it while the game runs. Here &quot;F10 / default&quot; leaves it to F10 (and to the build's default). A value chosen here is the starting value; a value other than default chosen in F10 wins over it. See TEST-LISTESI.md." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Skip empty lists  (LARP_SKIP_EMPTY_LISTS)" /><ComboBox x:Name="CmbSkipEmptyLists" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Lists that hold nothing are not sent to the GPU." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Async pipeline compile  (LARP_COMPILE_ASYNC)" /><ComboBox x:Name="CmbCompileAsync" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. A draw whose pipeline is not made yet is skipped." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipeline wait budget  (LARP_PIPELINE_WAIT_MS)" /><ComboBox x:Name="CmbPipelineWaitMs" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Per-frame wait for pipelines in ms; Off = unlimited." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Even frame pacing  (LARP_EVEN_PACING)" /><ComboBox x:Name="CmbEvenPacing" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Frames begin at least one interval apart." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame gen camera  (LARP_SL_NEUTRAL_CAMERA)" /><ComboBox x:Name="CmbSlNeutralCamera" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. DLSS frame generation leaves the camera's motion to the motion vectors (less edge ghosting?)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Indirect wait  (LARP_INDIRECT_WAIT)" /><ComboBox x:Name="CmbIndirectWait" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Indirect draws wait for their pipelines: no device-removed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Placed view padding  (LARP_PLACED_PADDING)" /><ComboBox x:Name="CmbPlacedPadding" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Keeps memory flat in long sessions." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="NVIDIA float forms  (LARP_HOST_FLOAT)" /><ComboBox x:Name="CmbHostFloat" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start AND a new precompile: the translated shaders change. No measurement upstream; off." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Child entity guard  (LARP_CHILD_GUARD)" /><ComboBox x:Name="CmbChildGuard" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. On by default; turn off if something misbehaves." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Tiled shadow form  (LARP_TILED_SHADOWS)" /><ComboBox x:Name="CmbTiledShadows" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Pairs: no blocks in local-light shadows. Precompile after a change." /></StackPanel></UniformGrid></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCache" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Cache" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Shader and pipeline cache" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Cache folder" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtCacheDir" /><Button x:Name="BtnBrowseCache" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /><Button x:Name="BtnOpenCache" Style="{StaticResource Secondary}" Content="Open" Grid.Column="2" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblCacheStats" Margin="0,0,0,10" Style="{StaticResource Value}" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="The cache is Kurodment's own: translated shaders, pipelines, the DirectStorage cache. It is never repaired or rewritten by the launcher. When the translation changes (a new build, a changed Tiled shadow form) the next PRECOMPILE PIPELINES makes the new ones; old ones stay until you delete the folder." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnRefreshCache" Style="{StaticResource Secondary}" Content="Scan" Margin="0,0,8,8" /><Button x:Name="BtnPrecompileMgr" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTools" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Tools" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="After a run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Write reports after the game" /><ComboBox x:Name="CmbReport" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="fps-report, ab-report, diag-report (as series-s did)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Measure the run (diag)" /><ComboBox x:Name="CmbDiag" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="CPU sampler minute 2-12, card time by pass." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Timing reports in the log" /><ComboBox x:Name="CmbPerfLog" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Off, On, Full (card time by pass too)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Record memory traffic" /><ComboBox x:Name="CmbTraffic" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: while you play, a light sampler writes the card, PCIe, disk and processor use once a second to logs\traffic-*.csv and traffic-last.txt." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Extra switches  NAME=value,NAME=value  (only LARP_*)" /><TextBox x:Name="TxtExtraEnv" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="They win over every row. The four old extra_env values are rows of 03 now." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Measure and report" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Starts the game by itself, presses through the menus, measures 90 seconds in the world and writes the result to logs\fps-history.csv. It takes over the screen for about 4 minutes. Asked before it starts." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnBench" Style="{StaticResource Secondary}" Content="Run bench (about 4 min)" Margin="0,0,8,8" /><Button x:Name="BtnFpsReport" Style="{StaticResource Secondary}" Content="FPS report" Margin="0,0,8,8" /><Button x:Name="BtnAbReport" Style="{StaticResource Secondary}" Content="A/B report" Margin="0,0,8,8" /><Button x:Name="BtnDiagReport" Style="{StaticResource Secondary}" Content="Diagnostics report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Folders and logs" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnOpenLogs" Style="{StaticResource Secondary}" Content="Open logs" Margin="0,0,8,8" /><Button x:Name="BtnOpenData" Style="{StaticResource Secondary}" Content="Open saves and data" Margin="0,0,8,8" /><Button x:Name="BtnOpenRoot" Style="{StaticResource Secondary}" Content="Open install folder" Margin="0,0,8,8" /><Button x:Name="BtnZipLogs" Style="{StaticResource Secondary}" Content="Zip logs for a report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer>
       </Grid>
     </Grid>
 
@@ -461,7 +485,7 @@ function Find($name) { $Win.FindName($name) }
 $Ui = @{}
 $names = @('TitleBar','HdrHwLabel','BtnMin','BtnClose','NavCore','NavNv','NavTest','NavCache','NavTools','SideCacheStats','SideEngineStatus',
     'PageCore','PageNv','PageTest','PageCache','PageTools','BtnBrowseGame','LblTitleDetected','LblLaunchSummary','LblFirstStart',
-    'BtnLaunch','BtnPrecompileCore','BtnSaveCore','BtnRecommended','LblRecommended','BtnOpenLogsCore','BtnShaderHeap','LblShaderHeap',
+    'BtnLaunch','BtnPrecompileCore','BtnSaveCore','TxtGameLog','LblGameStatus','BtnRecommended','LblRecommended','BtnOpenLogsCore','BtnShaderHeap','LblShaderHeap',
     'BtnBrowseCache','BtnOpenCache','LblCacheStats','BtnRefreshCache','BtnPrecompileMgr',
     'BtnBench','BtnFpsReport','BtnAbReport','BtnDiagReport','BtnOpenLogs','BtnOpenData','BtnOpenRoot','BtnZipLogs',
     'FooterLeft','FooterRight') + @($ComboDefs.Keys) + @($TextDefs.Keys)
@@ -529,12 +553,51 @@ function Refresh-LaunchSummary {
     ) -join "`n"
 }
 
-function Refresh-AllStatus {
-    Pull-UiToSettings
-    $stats = Get-KurodmentCacheStats $Settings.CacheDir
+# The cache scan runs on a thread of its own: the window never waits for 125,000 files. The result is kept for 30 s.
+$script:CacheScan = $null; $script:CacheStats = $null; $script:CacheStatsDir = ''; $script:CacheScanAt = [datetime]::MinValue
+$CacheTimer = New-Object Windows.Threading.DispatcherTimer
+$CacheTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+
+function Show-CacheStats {
+    $stats = $script:CacheStats
+    if (-not $stats) { $Ui.LblCacheStats.Text = 'Cache: scanning...'; $Ui.SideCacheStats.Text = 'scanning...'; $Ui.LblFirstStart.Text = ''; return }
     $Ui.LblCacheStats.Text = "Cache: $($stats.Text)"
     $Ui.SideCacheStats.Text = $stats.Text
     $Ui.LblFirstStart.Text = if (-not $stats.Exists -or $stats.Files -lt 100) { "First start: press PRECOMPILE PIPELINES and wait until it ends, then LAUNCH GAME." } else { '' }
+}
+
+function Request-CacheScan([switch]$Force) {
+    if ($script:CacheScan) { return }
+    $dir = [string]$Settings.CacheDir
+    if ($dir -ne $script:CacheStatsDir) { $Force = $true }
+    if (-not $Force -and ((Get-Date) - $script:CacheScanAt).TotalSeconds -lt 30) { return }
+    $helpers = Join-Path $BinDir 'Kurodment Cache.ps1'
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript({ param($helpers, $dir) . $helpers; Get-KurodmentCacheStats $dir }).AddArgument($helpers).AddArgument($dir)
+    $script:CacheScan = @{ Ps = $ps; Handle = $ps.BeginInvoke(); Dir = $dir }
+    if ($dir -ne $script:CacheStatsDir) { $script:CacheStats = $null }
+    Show-CacheStats
+    $CacheTimer.Start()
+}
+
+function Complete-CacheScan {
+    $s = $script:CacheScan
+    if ($s -and $s.Handle.IsCompleted) {
+        $CacheTimer.Stop()
+        $r = $null
+        try { $r = $s.Ps.EndInvoke($s.Handle) | Select-Object -Last 1 } catch { }
+        try { $s.Ps.Dispose() } catch { }
+        $script:CacheScan = $null
+        if ($r) { $script:CacheStats = $r; $script:CacheStatsDir = $s.Dir; $script:CacheScanAt = Get-Date }
+        Show-CacheStats
+    }
+}
+$CacheTimer.Add_Tick({ Complete-CacheScan })
+
+function Refresh-AllStatus {
+    Pull-UiToSettings
+    Show-CacheStats
+    Request-CacheScan
     $Ui.SideEngineStatus.Text = if (Test-Path -LiteralPath $ExePath) { 'bin\Kurodment.exe' } else { 'bin\Kurodment.exe is missing' }
     $Ui.HdrHwLabel.Text = "$($Hw.Gpu) $($Hw.VramGB) GB | $($Hw.Threads) threads | $($Hw.RamGB) GB RAM"
     $Ui.FooterLeft.Text = "$($Hw.Cpu)"
@@ -551,6 +614,90 @@ function Test-GameReady {
     return $true
 }
 
+# The Game log card: what the layer says while the title starts (precompile output, then play.log), read in slices on a
+# timer, never all at once (play.log can be tens of MB). "Key lines" leaves out the lines that repeat every few seconds.
+$script:LogState = @{ Start = $null; Pos = @{}; Replaced = 0; Pipes = ''; Ended = $null }
+$LogFiles = @((Join-Path (Join-Path $RootDir 'logs') 'precompile.log'), (Join-Path (Join-Path $RootDir 'logs') 'play.log'))
+$LogTimer = New-Object Windows.Threading.DispatcherTimer
+$LogTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+$LogAnsi = [regex]::new([string][char]27 + '\[[0-9;]*m')
+$LogNoise = [regex]'shader replaced hash|copyslab|recguard|bufahead|recordside|haptics|adaptive triggers|prompts|mouselook'
+$LogKey = [regex]'WARN|ERROR|pipeline|shader|precompile|Kurodment precompile|preload|blobs|cache|dstorage|device|swap chain|settings|gpu|dlss|reflex|meter|streamline|frame interval|world'
+
+function Start-LogWatch {
+    $st = $script:LogState
+    $st.Start = Get-Date; $st.Pos = @{}; $st.Replaced = 0; $st.Pipes = ''; $st.Ended = $null
+    $Ui.TxtGameLog.Clear()
+    $Ui.LblGameStatus.Text = 'Starting...'
+    $LogTimer.Start()
+}
+
+function Poll-GameLog {
+    $st = $script:LogState
+    if (-not $st.Start) { $LogTimer.Stop(); return }
+    $everything = ([string]$Ui.CmbLogDetail.SelectedItem -eq 'Everything')
+    $sb = New-Object Text.StringBuilder
+    foreach ($f in $LogFiles) {
+        if (-not (Test-Path -LiteralPath $f)) { continue }
+        $fi = New-Object IO.FileInfo $f
+        if ($fi.LastWriteTime -lt $st.Start.AddSeconds(-3)) { continue }
+        $pos = if ($st.Pos.ContainsKey($f)) { [long]$st.Pos[$f] } else { [long]0 }
+        if ($fi.Length -lt $pos) { $pos = 0 }
+        if ($fi.Length -eq $pos) { continue }
+        $text = ''
+        try {
+            $fs = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite')
+            try {
+                $take = [int][math]::Min($fi.Length - $pos, 262144)
+                [void]$fs.Seek($pos, 'Begin')
+                $buf = New-Object byte[] $take
+                $n = $fs.Read($buf, 0, $take)
+                $text = [Text.Encoding]::UTF8.GetString($buf, 0, $n)
+                $cut = $text.LastIndexOf("`n")
+                if ($cut -ge 0) { $text = $text.Substring(0, $cut + 1) }
+                $st.Pos[$f] = $pos + [Text.Encoding]::UTF8.GetByteCount($text)
+            } finally { $fs.Dispose() }
+        } catch { continue }
+        foreach ($l in ($text -split "`r?`n")) {
+            $l = $l.Trim([char]0xFEFF)
+            if (-not $l) { continue }
+            $l = $LogAnsi.Replace($l, '')
+            if ($l.Contains('shader replaced hash')) { $st.Replaced++ }
+            if ($l -match 'pipelines=(\d+)') { $st.Pipes = $Matches[1] }
+            if (-not $everything -and ($LogNoise.IsMatch($l) -or -not $LogKey.IsMatch($l))) { continue }
+            [void]$sb.AppendLine($l.Substring(0, [math]::Min($l.Length, 300)))
+        }
+    }
+    if ($sb.Length -gt 0) {
+        $Ui.TxtGameLog.AppendText($sb.ToString())
+        if ($Ui.TxtGameLog.LineCount -gt 3000) {
+            $i = $Ui.TxtGameLog.GetCharacterIndexFromLineIndex(1000)
+            $Ui.TxtGameLog.Text = $Ui.TxtGameLog.Text.Substring($i)
+        }
+        $Ui.TxtGameLog.ScrollToEnd()
+    }
+    # Status line: the window's own title (frame rate and draws per frame) once the title has a window.
+    $procs = @(Get-Process -Name 'Kurodment' -ErrorAction SilentlyContinue)
+    $title = ($procs | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).MainWindowTitle
+    $bits = @()
+    if ($procs.Count -eq 0) {
+        if (-not $st.Ended) { $st.Ended = Get-Date }
+        # A gap of a second or two between the precompile and the game is normal; 15 s without a process is the end.
+        if (((Get-Date) - $st.Ended).TotalSeconds -gt 15 -and ((Get-Date) - $st.Start).TotalSeconds -gt 25) {
+            $Ui.LblGameStatus.Text = if ($st.Pos.Count -gt 0) { 'Closed. The full log is logs\play.log.' } else { 'The game did not start (see logs\play.log).' }
+            $LogTimer.Stop()
+            return
+        }
+    } else { $st.Ended = $null }
+    $state = if ($title -match 'draws/frame') { 'In the world' } elseif ($title) { 'Window open, loading' } elseif ($procs.Count -gt 0) { 'Loading (no window yet)' } else { 'Starting...' }
+    $bits += $state
+    if ($st.Pipes) { $bits += "pipelines kept from earlier runs: $($st.Pipes)" }
+    if ($st.Replaced -gt 0) { $bits += "shader replacements applied: $($st.Replaced)" }
+    if ($title) { $bits += $title }
+    $Ui.LblGameStatus.Text = $bits -join '  |  '
+}
+$LogTimer.Add_Tick({ try { Poll-GameLog } catch { } })
+
 function Start-KurodmentGame {
     Save-AllConfig
     if (-not (Test-GameReady)) { return }
@@ -563,7 +710,8 @@ function Start-KurodmentGame {
     $runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Self`"", '-Run')
     if ($Settings.Report -eq 'On') { $runArgs += '-Report' }
     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList $runArgs
-    $Ui.FooterRight.Text = 'Launched. Log: logs\play.log'
+    Start-LogWatch
+    $Ui.FooterRight.Text = 'Launched. Log below and in logs\play.log'
 }
 
 function Run-Precompile {
@@ -608,7 +756,7 @@ $Ui.BtnBrowseCache.Add_Click({
     if ($p) { $Ui.TxtCacheDir.Text = $p; Save-AllConfig; Refresh-AllStatus }
 })
 $Ui.BtnOpenCache.Add_Click({ Open-Folder $Ui.TxtCacheDir.Text })
-$Ui.BtnRefreshCache.Add_Click({ Refresh-AllStatus; $Ui.FooterRight.Text = 'Cache scanned' })
+$Ui.BtnRefreshCache.Add_Click({ Pull-UiToSettings; Request-CacheScan -Force; $Ui.FooterRight.Text = 'Scanning the cache...' })
 $Ui.BtnOpenLogs.Add_Click({ Open-Folder (Join-Path $RootDir 'logs') })
 $Ui.BtnOpenLogsCore.Add_Click({ Open-Folder (Join-Path $RootDir 'logs') })
 $Ui.BtnOpenData.Add_Click({ Open-Folder (Join-Path $RootDir 'data') })
@@ -647,7 +795,7 @@ $Ui.BtnDiagReport.Add_Click({ Start-Script 'diag-report.ps1' -Hold })
 $Ui.BtnBench.Add_Click({
     Save-AllConfig
     if (-not (Test-GameReady)) { return }
-    $ans = Show-Message "The bench starts the game and takes over the screen for about 4 minutes (it presses through the menus by itself), then writes the result to logsps-history.csv.`n`nStart it now?" 'Question' 'YesNo'
+    $ans = Show-Message "The bench starts the game and takes over the screen for about 4 minutes (it presses through the menus by itself), then writes the result to logs\fps-history.csv.`n`nStart it now?" 'Question' 'YesNo'
     if ($ans -eq 'Yes') { Start-Script 'bench.ps1' -Hold }
 })
 $Ui.BtnZipLogs.Add_Click({
@@ -668,6 +816,16 @@ Apply-UiFromSettings
 Refresh-AllStatus
 
 if ($SelfTest) {
+    # The two timer-driven parts, driven by hand: the cache scan (on its own thread) and one slice of the log.
+    $t0 = Get-Date
+    while ($script:CacheScan -and -not $script:CacheScan.Handle.IsCompleted -and ((Get-Date) - $t0).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 50 }
+    $scanMs = [int]((Get-Date) - $t0).TotalMilliseconds
+    Complete-CacheScan
+    Write-Output "SELFTEST_CACHE '$($Ui.LblCacheStats.Text)' after $scanMs ms"
+    $script:LogState.Start = (Get-Date).AddDays(-30)
+    Poll-GameLog
+    Write-Output "SELFTEST_LOG lines=$($Ui.TxtGameLog.LineCount) status='$($Ui.LblGameStatus.Text)'"
+    $Ui.TxtGameLog.Text.Split("`n") | Select-Object -First 4 | ForEach-Object { Write-Output ("  | " + $_.Substring(0, [math]::Min($_.Length, 150))) }
     Write-Output "SELFTEST_OK Title='$($Win.Title)' Game='$($Settings.GameDir)' Summary='$($Ui.LblLaunchSummary.Text -replace '\r?\n', ' | ')' Combos=$($ComboDefs.Count)"
     $Win.Close()
     exit 0
