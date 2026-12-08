@@ -1,0 +1,35 @@
+# Build output
+target/
+
+# The player's and the run's data: never in the repository
+cache/
+data/
+logs/
+_KORUNAN/
+_kaynaklar/
+game-dir.txt
+Kurodment.ini
+*.log
+*.dmp
+
+# Third-party and built binaries (they come from their own packages; BUILD.txt says which)
+*.dll
+*.exe
+*.pdb
+kurodment/bin/D3D12/
+kurodment/bin/dlss/
+kurodment/bin/fsr/
+kurodment/bin/streamline/
+kurodment/bin/shader-replace/
+
+# Local-only documents (they name the title's build and the forks): kept on disk, never in the repository
+/CREDITS.md
+kurodment/FEATURES.md
+kurodment/UPSTREAMS.md
+kurodment/LAUNCHER-MAP.md
+kurodment/TEST-LISTESI.md
+kurodment/HANDOFF.md
+kurodment/CLAUDE.md
+kurodment/BUILD.txt
+KURODMENT-*-PROMPT.md
+kurodment/KURODMENT-*-PROMPT.md
