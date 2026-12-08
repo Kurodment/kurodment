@@ -190,134 +190,133 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 $Hw = Get-KurodmentHardware
 
 [xml]$Xaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Kurodment" Width="1140" Height="760" MinWidth="1020" MinHeight="680"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResizeWithGrip"
-        AllowsTransparency="True" Background="Transparent" FontFamily="Segoe UI">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Kurodment" Width="1040" Height="920" MinWidth="880" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="#F3F3F3" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
   <Window.Resources>
-    <SolidColorBrush x:Key="BgVoid"      Color="#080D15"/>
-    <SolidColorBrush x:Key="BgRail"      Color="#0B1320"/>
-    <SolidColorBrush x:Key="BgCard"      Color="#101B2B"/>
-    <SolidColorBrush x:Key="BgCardAlt"   Color="#142236"/>
-    <SolidColorBrush x:Key="LineSoft"    Color="#1E3552"/>
-    <SolidColorBrush x:Key="LineCyan"    Color="#00DCFF"/>
-    <SolidColorBrush x:Key="CyanGlow"    Color="#1CF2E8"/>
-    <SolidColorBrush x:Key="TextBright"  Color="#F2F7FC"/>
-    <SolidColorBrush x:Key="TextMuted"   Color="#8BA5C2"/>
-    <SolidColorBrush x:Key="OkGreen"     Color="#20E389"/>
-    <SolidColorBrush x:Key="WarnAmber"   Color="#FFB020"/>
+    <SolidColorBrush x:Key="Ink" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="Muted" Color="#616161"/>
+    <SolidColorBrush x:Key="Faint" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="Line" Color="#E0E0E0"/>
+    <SolidColorBrush x:Key="LineStrong" Color="#C8C8C8"/>
+    <SolidColorBrush x:Key="Accent" Color="#0F6CBD"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#115EA3"/>
+    <SolidColorBrush x:Key="AccentDown" Color="#0C3B5E"/>
 
-    <DrawingBrush x:Key="TacticalGridBrush" TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
-      <DrawingBrush.Drawing>
-        <DrawingGroup>
-          <GeometryDrawing Brush="#080D15">
-            <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,32,32"/></GeometryDrawing.Geometry>
-          </GeometryDrawing>
-          <GeometryDrawing>
-            <GeometryDrawing.Pen><Pen Brush="#0E1A2B" Thickness="1"/></GeometryDrawing.Pen>
-            <GeometryDrawing.Geometry>
-              <GeometryGroup>
-                <LineGeometry StartPoint="0,0" EndPoint="32,0"/>
-                <LineGeometry StartPoint="0,0" EndPoint="0,32"/>
-              </GeometryGroup>
-            </GeometryDrawing.Geometry>
-          </GeometryDrawing>
-        </DrawingGroup>
-      </DrawingBrush.Drawing>
-    </DrawingBrush>
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="22"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Margin" Value="0,0,0,16"/>
+    </Style>
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+      <Setter Property="Margin" Value="0,3,0,0"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Desc" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Ok" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#107C10"/>
+      <Setter Property="Margin" Value="0,8,0,0"/>
+    </Style>
+    <Style x:Key="Warn" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="#9D5D00"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
 
-    <!-- Crisp geometric navigation button -->
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="20,16,20,10"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+
+    <Style x:Key="Secondary" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="White" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F5F5F5"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="#EBEBEB"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{StaticResource Accent}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHover}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentDown}"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="NavBtn" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#8BA5C2"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="FontFamily" Value="Consolas"/>
-      <Setter Property="FontSize" Value="13"/>
-      <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="Height" Value="46"/>
-      <Setter Property="Margin" Value="0,3,0,3"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Margin" Value="0,0,0,2"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Grid>
-              <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1">
-                <Grid>
-                  <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
-                  <ContentPresenter VerticalAlignment="Center" Margin="18,0,12,0"/>
-                </Grid>
-              </Border>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bg" Property="Background" Value="#132238"/>
-                <Setter Property="Foreground" Value="#E8F4FF"/>
-              </Trigger>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Bg" Property="Background" Value="#122740"/>
-                <Setter TargetName="Bg" Property="BorderBrush" Value="#00DCFF"/>
-                <Setter TargetName="Accent" Property="Fill" Value="#00DCFF"/>
-                <Setter Property="Foreground" Value="#FFFFFF"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Primary Chamfered Action Button (true transparent chamfered polygon) -->
-    <Style x:Key="PrimaryBtn" TargetType="Button">
-      <Setter Property="Foreground" Value="#05111B"/>
-      <Setter Property="Background" Value="#00DCFF"/>
-      <Setter Property="FontFamily" Value="Consolas"/>
-      <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Padding" Value="18,10"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Grid Background="Transparent">
-              <Path x:Name="Bd" Fill="{TemplateBinding Background}" Stroke="#88F5FF" StrokeThickness="1" SnapsToDevicePixels="True"/>
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Fill" Value="#3AE9FF"/>
-                <Setter TargetName="Bd" Property="Stroke" Value="#C8FAFF"/>
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Bd" Property="Fill" Value="#00B5D4"/>
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <!-- Secondary Tactical Outline Button -->
-    <Style x:Key="OutlineBtn" TargetType="Button">
-      <Setter Property="Foreground" Value="#E4F2FF"/>
-      <Setter Property="Background" Value="#122136"/>
-      <Setter Property="BorderBrush" Value="#254A70"/>
-      <Setter Property="FontFamily" Value="Consolas"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Padding" Value="12,7"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="12,8">
+              <ContentPresenter VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#1A3250"/>
-                <Setter TargetName="Bd" Property="BorderBrush" Value="#00DCFF"/>
-              </Trigger>
-              <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#0E1D30"/>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#E0E0E0"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -325,47 +324,65 @@ $Hw = Get-KurodmentHardware
       </Setter>
     </Style>
 
-    <!-- Dark Tactical ComboBox -->
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Bd" Background="White" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4">
+              <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F0F0F0"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E6F0FA"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="ComboBox">
-      <Setter Property="Background" Value="#0C1625"/>
-      <Setter Property="Foreground" Value="#F2F7FC"/>
-      <Setter Property="BorderBrush" Value="#244468"/>
-      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="Height" Value="32"/>
-      <Setter Property="Padding" Value="8,4"/>
-      <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ComboBox">
             <Grid>
-              <ToggleButton Name="ToggleButton" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" Focusable="False" IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                            ClickMode="Press">
+              <ToggleButton x:Name="Tg" Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press">
                 <ToggleButton.Template>
                   <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                      <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                        <Path Grid.Column="1" Data="M 0 0 L 4 5 L 8 0 Z" Fill="#00DCFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      </Grid>
+                    <Border x:Name="Bd" Background="White" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4">
+                      <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Data="M0,0 L4,4 L8,0" Stroke="#616161" StrokeThickness="1.4"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                      <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="Border" Property="BorderBrush" Value="#00DCFF"/>
-                      </Trigger>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F7F7F7"/></Trigger>
                     </ControlTemplate.Triggers>
                   </ControlTemplate>
                 </ToggleButton.Template>
               </ToggleButton>
-              <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"
-                                ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                Margin="10,0,28,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-              <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                <Border Name="DropDownBorder" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="260"
-                        Background="#0E1A2C" BorderBrush="#00DCFF" BorderThickness="1">
-                  <ScrollViewer Margin="2" SnapsToDevicePixels="True">
-                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
-                  </ScrollViewer>
+              <ContentPresenter IsHitTestVisible="False" Margin="10,0,28,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                <Border Background="White" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="4" Margin="0,2,0,0"
+                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="300">
+                  <ScrollViewer><StackPanel IsItemsHost="True"/></ScrollViewer>
                 </Border>
               </Popup>
             </Grid>
@@ -373,258 +390,69 @@ $Hw = Get-KurodmentHardware
         </Setter.Value>
       </Setter>
     </Style>
-
-    <Style TargetType="ComboBoxItem">
-      <Setter Property="Foreground" Value="#E6F1FC"/>
-      <Setter Property="Background" Value="#0E1A2C"/>
-      <Setter Property="Padding" Value="10,6"/>
-      <Setter Property="FontSize" Value="12.5"/>
-      <Style.Triggers>
-        <Trigger Property="IsHighlighted" Value="True">
-          <Setter Property="Background" Value="#143757"/>
-          <Setter Property="Foreground" Value="#FFFFFF"/>
-        </Trigger>
-      </Style.Triggers>
-    </Style>
-
-    <Style TargetType="TextBox">
-      <Setter Property="Background" Value="#0B1422"/>
-      <Setter Property="Foreground" Value="#F2F7FC"/>
-      <Setter Property="CaretBrush" Value="#00DCFF"/>
-      <Setter Property="BorderBrush" Value="#244468"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Padding" Value="8,6"/>
-      <Setter Property="FontFamily" Value="Consolas"/>
-      <Setter Property="FontSize" Value="12"/>
-    </Style>
-
-    <Style TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#D6E6F8"/>
-      <Setter Property="FontSize" Value="12.5"/>
-      <Setter Property="Margin" Value="0,4"/>
-    </Style>
-
-    <!-- Tactical World Trigger Hover ToolTip (standard 0.5s hover delay) -->
-    <Style TargetType="ToolTip">
-      <Setter Property="Background" Value="#0A1524"/>
-      <Setter Property="Foreground" Value="#EAF4FF"/>
-      <Setter Property="BorderBrush" Value="#00DCFF"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Padding" Value="10,7"/>
-      <Setter Property="FontFamily" Value="Segoe UI"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="HasDropShadow" Value="True"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="ToolTip">
-            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" MaxWidth="340" SnapsToDevicePixels="True">
-              <Grid>
-                <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" Margin="11,7,10,7"/>
-              </Grid>
-            </Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
   </Window.Resources>
-  <!-- Outer frame -->
-  <Border Background="{StaticResource TacticalGridBrush}" BorderBrush="#00DCFF" BorderThickness="1.5">
-    <Grid>
-      <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition Height="*"/><RowDefinition Height="34"/></Grid.RowDefinitions>
-      <Border x:Name="TitleBar" Grid.Row="0" Background="#0D1626" BorderBrush="#1D3654" BorderThickness="0,0,0,1">
-        <Grid Margin="18,0,12,0">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Polygon Points="0,8 8,0 16,8 8,16" Fill="#00DCFF" VerticalAlignment="Center" Margin="0,0,10,0"/>
-            <TextBlock Text="KURODMENT" FontFamily="Consolas" FontWeight="Bold" FontSize="18" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-            <Border Background="#112C44" BorderBrush="#00DCFF" BorderThickness="1" Margin="14,0,0,0" Padding="8,2" VerticalAlignment="Center">
-              <TextBlock x:Name="HdrVersion" Text="FPS // OPTIMIZATION // STABILITY" FontFamily="Consolas" FontSize="10.5" Foreground="#00DCFF"/>
-            </Border>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Kept for the code that looks them up; the window uses the system title bar -->
+    <Border x:Name="TitleBar" Visibility="Collapsed" Height="0" Width="0">
+      <StackPanel Orientation="Horizontal">
+        <Button x:Name="BtnMin"/>
+        <Button x:Name="BtnClose"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="210"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Background="#FAFAFA" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="14,20,14,16">
+          <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock Text="Cache" Style="{StaticResource Hint}" Margin="0"/>
+            <TextBlock x:Name="SideCacheStats" Margin="0,2,0,8" TextWrapping="Wrap" Style="{StaticResource Value}" />
+            <TextBlock Text="Engine" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+            <TextBlock x:Name="SideEngineStatus" Margin="0,2,0,0" Style="{StaticResource Ok}" />
           </StackPanel>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-            <TextBlock x:Name="HdrHwLabel" FontFamily="Consolas" FontSize="11" Foreground="#8BA5C2" VerticalAlignment="Center" Margin="0,0,18,0"/>
-            <Button x:Name="BtnMin" Content="&#8212;" Width="32" Height="28" Style="{StaticResource OutlineBtn}" Padding="0" Margin="0,0,6,0"/>
-            <Button x:Name="BtnClose" Content="&#10005;" Width="32" Height="28" Style="{StaticResource OutlineBtn}" Padding="0" Foreground="#FF6B7B"/>
+          <StackPanel>
+            <TextBlock Text="Kurodment" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Margin="12,0,0,2"/>
+            <StackPanel Margin="12,0,0,18"><TextBlock x:Name="HdrHwLabel" Margin="0,0,18,0" VerticalAlignment="Center" Style="{StaticResource Desc}" /></StackPanel>
+            <RadioButton x:Name="NavCore" Content="Launch" Style="{StaticResource NavBtn}" IsChecked="True"/>
+            <RadioButton x:Name="NavNv" Content="NVIDIA and display" Style="{StaticResource NavBtn}"/>
+            <RadioButton x:Name="NavTest" Content="Switches" Style="{StaticResource NavBtn}"/>
+            <RadioButton x:Name="NavCache" Content="Cache" Style="{StaticResource NavBtn}"/>
+            <RadioButton x:Name="NavTools" Content="Tools" Style="{StaticResource NavBtn}"/>
           </StackPanel>
-        </Grid>
-      </Border>
-      <Grid Grid.Row="1">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="236"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{StaticResource BgRail}" BorderBrush="#1B324E" BorderThickness="0,0,1,0" Padding="12,16">
-          <DockPanel LastChildFill="True">
-            <StackPanel DockPanel.Dock="Top">
-              <TextBlock Text="MODULES" FontFamily="Consolas" FontSize="10.5" Foreground="#4E7399" Margin="8,0,0,8"/>
-              <RadioButton x:Name="NavCore"  Content="01 // LAUNCH CORE"        Style="{StaticResource NavBtn}" IsChecked="True"/>
-              <RadioButton x:Name="NavNv"    Content="02 // NVIDIA &amp; DISPLAY" Style="{StaticResource NavBtn}"/>
-              <RadioButton x:Name="NavTest"  Content="03 // KURODMENT TEST"      Style="{StaticResource NavBtn}"/>
-              <RadioButton x:Name="NavCache" Content="04 // CACHE"               Style="{StaticResource NavBtn}"/>
-              <RadioButton x:Name="NavTools" Content="05 // TOOLS"               Style="{StaticResource NavBtn}"/>
-            </StackPanel>
-            <Border DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Background="#0D192A" BorderBrush="#1E3654" BorderThickness="1" Padding="12">
-              <StackPanel>
-                <TextBlock Text="CACHE" FontFamily="Consolas" FontSize="10" Foreground="#6D8FB3"/>
-                <TextBlock x:Name="SideCacheStats" FontFamily="Consolas" FontSize="10.5" Foreground="#D4E6FA" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                <Separator Background="#1B324E" Margin="0,0,0,8"/>
-                <TextBlock Text="ENGINE" FontFamily="Consolas" FontSize="10" Foreground="#6D8FB3"/>
-                <TextBlock x:Name="SideEngineStatus" FontFamily="Consolas" FontSize="10.5" Foreground="#20E389" Margin="0,2,0,0"/>
-              </StackPanel>
-            </Border>
-          </DockPanel>
-        </Border>
-        <Grid Grid.Column="1" Margin="20,16,20,16">
-          <ScrollViewer x:Name="PageCore" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock Text="01 // LAUNCH CORE" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="PATHS" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-                    <TextBlock Text="Game folder (the one with game_scarlett_master.exe)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/>
-                    <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                      <TextBox x:Name="TxtGameDir" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/>
-                      <Button x:Name="BtnBrowseGame" Grid.Column="1" Content="BROWSE" Style="{StaticResource OutlineBtn}" Height="30" Margin="8,0,0,0"/></Grid>
-                    <TextBlock x:Name="LblTitleDetected" FontFamily="Consolas" FontSize="11" Foreground="#20E389"/>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="RUN" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<UniformGrid Columns="3"><StackPanel Margin="0,0,12,12"><TextBlock Text="Console the game sees" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbConsole"/><TextBlock Text="Series S: lighter, smoother on most PCs." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Intro video" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbIntro"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Frame rate the game aims for" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbFrameRate"/><TextBlock Text="The title is 30; F10 can still cap it." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Precompile before each play" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPrecompile"/><TextBlock Text="Auto: only when something changed." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Precompile scope" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPrecompileScope"/><TextBlock Text="PRECOMPILE PIPELINES button and Auto." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Pipelines made at the start" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPipelinePreload"/><TextBlock Text="Drawn: those drawn in earlier runs." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></UniformGrid>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="#0D192B" BorderBrush="#00DCFF" BorderThickness="1" Padding="16">
-                <StackPanel>
-                  <TextBlock Text="LAUNCH SUMMARY" FontFamily="Consolas" FontSize="10.5" Foreground="#00DCFF" Margin="0,0,0,4"/>
-                  <TextBlock x:Name="LblLaunchSummary" FontFamily="Consolas" FontSize="12" Foreground="#F0F7FF" TextWrapping="Wrap" Margin="0,0,0,14"/>
-                  <TextBlock x:Name="LblFirstStart" FontSize="11.5" Foreground="#FFB020" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                  <StackPanel Orientation="Horizontal">
-                    <Button x:Name="BtnLaunch" Content="&#9654;  LAUNCH GAME" Style="{StaticResource PrimaryBtn}" Width="220" Height="44" FontSize="14"/>
-                    <Button x:Name="BtnPrecompileCore" Content="PRECOMPILE PIPELINES" Style="{StaticResource OutlineBtn}" Height="44" Margin="12,0,0,0"/>
-                    <Button x:Name="BtnSaveCore" Content="SAVE CONFIG" Style="{StaticResource OutlineBtn}" Height="44" Margin="12,0,0,0"/>
-                    <Button x:Name="BtnOpenLogsCore" Content="OPEN LOGS FOLDER" Style="{StaticResource OutlineBtn}" Height="44" Margin="12,0,0,0"/>
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
-          <ScrollViewer x:Name="PageNv" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock Text="02 // NVIDIA &amp; DISPLAY" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="DLSS, FRAME GENERATION, REFLEX" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<TextBlock Text="Upscaler, quality, sharpening, frame generation (2x to 4x), Reflex and the frame cap are set in the game, in the F10 menu (Picture page), and kept in data\...\settings.ini: the same values as before, nothing is overwritten here. DLSS frame generation always goes through NVIDIA Streamline (bin\streamline); the files are found by the launcher." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Text="Multi frame generation on RTX 40" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbMfgUnlock"/><TextBlock Text="On: 3x and up with DLSS on RTX 40 cards (NVIDIA model and Streamline changed in memory only). Not needed on RTX 50." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></UniformGrid>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="MEMORY AND LICENCES" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<UniformGrid Columns="3"><StackPanel Margin="0,0,12,12"><TextBlock Text="Streamed texture budget (MB)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><TextBox x:Name="TxtStreamBudget" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/><TextBlock Text="default, or a number as 2000 (lower only)." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Card memory budget (MB)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><TextBox x:Name="TxtCardBudget" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/><TextBlock Text="default, or about 2/3 of the VRAM if Committed climbs." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Audio DSP passthrough" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbDsp"/><TextBlock Text="On: audio through the DSP blocks the layer cannot compute passes instead of silence." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Text="Add-ons you own (store ids, comma separated)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><TextBox x:Name="TxtOwned" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/><TextBlock Text="Leave out any you do not own." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="NVIDIA DRIVER PROFILE" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<TextBlock Text="Kurodment.exe needs NVIDIA's shader heap setting in its driver profile, once (without it ray tracing can crash the game). Windows asks for administrator rights." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><StackPanel Orientation="Horizontal"><Button x:Name="BtnShaderHeap" Content="SET SHADER HEAP (ADMIN)" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><TextBlock x:Name="LblShaderHeap" FontFamily="Consolas" FontSize="11" Foreground="#8BA5C2" VerticalAlignment="Center" Margin="0,0,0,8"/></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
-          <ScrollViewer x:Name="PageTest" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock Text="03 // KURODMENT TEST" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="SWITCHES (ALSO IN GAME: F10 > KURODMENT TEST)" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<TextBlock Text="Each row is also a row of the F10 menu, which changes it while the game runs. Here &quot;F10 / default&quot; leaves it to F10 (and to the build's default). A value chosen here is the starting value; a value other than default chosen in F10 wins over it. See TEST-LISTESI.md." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Text="Skip empty lists  (LARP_SKIP_EMPTY_LISTS)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbSkipEmptyLists"/><TextBlock Text="Live in F10. Lists that hold nothing are not sent to the GPU." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Async pipeline compile  (LARP_COMPILE_ASYNC)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbCompileAsync"/><TextBlock Text="Live in F10. A draw whose pipeline is not made yet is skipped." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Pipeline wait budget  (LARP_PIPELINE_WAIT_MS)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPipelineWaitMs"/><TextBlock Text="Live in F10. Per-frame wait for pipelines in ms; Off = unlimited." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Even frame pacing  (LARP_EVEN_PACING)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbEvenPacing"/><TextBlock Text="Live in F10. Frames begin at least one interval apart." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Frame gen camera  (LARP_SL_NEUTRAL_CAMERA)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbSlNeutralCamera"/><TextBlock Text="Live in F10. DLSS frame generation leaves the camera's motion to the motion vectors (less edge ghosting?)." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Indirect wait  (LARP_INDIRECT_WAIT)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbIndirectWait"/><TextBlock Text="Live in F10. Indirect draws wait for their pipelines: no device-removed." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Placed view padding  (LARP_PLACED_PADDING)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPlacedPadding"/><TextBlock Text="Next start. Keeps memory flat in long sessions." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="NVIDIA float forms  (LARP_HOST_FLOAT)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbHostFloat"/><TextBlock Text="Next start AND a new precompile: the translated shaders change. No measurement upstream; off." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Child entity guard  (LARP_CHILD_GUARD)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbChildGuard"/><TextBlock Text="Next start. On by default; turn off if something misbehaves." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Tiled shadow form  (LARP_TILED_SHADOWS)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbTiledShadows"/><TextBlock Text="Next start. Pairs: no blocks in local-light shadows. Precompile after a change." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></UniformGrid>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
-          <ScrollViewer x:Name="PageCache" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock Text="04 // CACHE" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="SHADER AND PIPELINE CACHE" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-                    <TextBlock Text="Cache folder" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/>
-                    <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                      <TextBox x:Name="TxtCacheDir" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/>
-                      <Button x:Name="BtnBrowseCache" Grid.Column="1" Content="BROWSE" Style="{StaticResource OutlineBtn}" Height="30" Margin="8,0,0,0"/>
-                      <Button x:Name="BtnOpenCache" Grid.Column="2" Content="OPEN" Style="{StaticResource OutlineBtn}" Height="30" Margin="8,0,0,0"/></Grid>
-                    <TextBlock x:Name="LblCacheStats" FontFamily="Consolas" FontSize="12" Foreground="#F0F7FF" Margin="0,0,0,10"/>
-<TextBlock Text="The cache is Kurodment's own: translated shaders, pipelines, the DirectStorage cache. It is never repaired or rewritten by the launcher. When the translation changes (a new build, a changed Tiled shadow form) the next PRECOMPILE PIPELINES makes the new ones; old ones stay until you delete the folder." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><StackPanel Orientation="Horizontal"><Button x:Name="BtnRefreshCache" Content="SCAN" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnPrecompileMgr" Content="PRECOMPILE PIPELINES" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
-          <ScrollViewer x:Name="PageTools" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock Text="05 // TOOLS" FontFamily="Consolas" FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,0,0,12"/>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="AFTER A RUN" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<UniformGrid Columns="3"><StackPanel Margin="0,0,12,12"><TextBlock Text="Write reports after the game" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbReport"/><TextBlock Text="fps-report, ab-report, diag-report (as series-s did)." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Measure the run (diag)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbDiag"/><TextBlock Text="CPU sampler minute 2-12, card time by pass." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Text="Timing reports in the log" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><ComboBox x:Name="CmbPerfLog"/><TextBlock Text="Off, On, Full (card time by pass too)." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Text="Extra switches  NAME=value,NAME=value  (only LARP_*)" FontSize="11.5" Foreground="#9AB4CF" Margin="0,0,0,4"/><TextBox x:Name="TxtExtraEnv" Background="#0B1624" Foreground="#E6F1FF" BorderBrush="#1E3552" Padding="6,4" FontFamily="Consolas"/><TextBlock Text="They win over every row. The four old extra_env values are rows of 03 now." FontSize="10" Foreground="#6D8FB3" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="MEASURE AND REPORT" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<TextBlock Text="The bench starts the game by itself and presses through the menus (bin\bench-input.txt) for the given minutes; it takes over the screen. Asked before it starts." FontSize="11" Foreground="#8BA5C2" TextWrapping="Wrap" Margin="0,0,0,10"/><StackPanel Orientation="Horizontal"><Button x:Name="BtnBench" Content="BENCH (5 MIN)" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnFpsReport" Content="FPS REPORT" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnAbReport" Content="A/B REPORT" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnDiagReport" Content="DIAG REPORT" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-              <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource LineSoft}" BorderThickness="1" Margin="0,0,0,14">
-                <Grid>
-                  <Rectangle Width="3" Fill="#00DCFF" HorizontalAlignment="Left"/>
-                  <StackPanel Margin="16,14">
-                    <TextBlock Text="FOLDERS AND LOGS" FontFamily="Consolas" FontSize="11.5" FontWeight="Bold" Foreground="#00DCFF" Margin="0,0,0,10"/>
-<StackPanel Orientation="Horizontal"><Button x:Name="BtnOpenLogs" Content="OPEN LOGS" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnOpenData" Content="OPEN SAVES / DATA" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnOpenRoot" Content="OPEN INSTALL DIR" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /><Button x:Name="BtnZipLogs" Content="ZIP LOGS FOR REPORT" Style="{StaticResource OutlineBtn}" Height="34" Margin="0,0,12,8" /></StackPanel>
-                  </StackPanel>
-                </Grid>
-              </Border>
-            </StackPanel>
-          </ScrollViewer>
-        </Grid>
-      </Grid>
-      <Border Grid.Row="2" Background="#0A111C" BorderBrush="#1B324E" BorderThickness="0,1,0,0">
-        <DockPanel Margin="14,0">
-          <TextBlock x:Name="FooterRight" DockPanel.Dock="Right" FontFamily="Consolas" FontSize="10.5" Foreground="#00DCFF" VerticalAlignment="Center"/>
-          <TextBlock x:Name="FooterLeft" FontFamily="Consolas" FontSize="10.5" Foreground="#7EA0C4" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
         </DockPanel>
       </Border>
+
+      <Grid Grid.Column="1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCore"><StackPanel Margin="28,24,28,24"><TextBlock Text="Launch" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Paths" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Game folder (the one with game_scarlett_master.exe)" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtGameDir" /><Button x:Name="BtnBrowseGame" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblTitleDetected" Style="{StaticResource Ok}" /></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Console the game sees" /><ComboBox x:Name="CmbConsole" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Series S: lighter, smoother on most PCs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Intro video" /><ComboBox x:Name="CmbIntro" /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame rate the game aims for" /><ComboBox x:Name="CmbFrameRate" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="The title is 30; F10 can still cap it." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile before each play" /><ComboBox x:Name="CmbPrecompile" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Auto: only when something changed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Precompile scope" /><ComboBox x:Name="CmbPrecompileScope" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="PRECOMPILE PIPELINES button and Auto." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipelines made at the start" /><ComboBox x:Name="CmbPipelinePreload" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Drawn: those drawn in earlier runs." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Summary" /><TextBlock x:Name="LblLaunchSummary" Margin="0,0,0,14" TextWrapping="Wrap" Style="{StaticResource Value}" /><TextBlock x:Name="LblFirstStart" Margin="0,0,0,12" TextWrapping="Wrap" Style="{StaticResource Warn}" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnLaunch" Style="{StaticResource Primary}" Content="Launch game" Margin="0,0,8,8" Width="150" Height="38" /><Button x:Name="BtnPrecompileCore" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /><Button x:Name="BtnSaveCore" Style="{StaticResource Secondary}" Content="Save settings" Margin="0,0,8,8" /><Button x:Name="BtnOpenLogsCore" Style="{StaticResource Secondary}" Content="Open logs folder" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageNv" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="NVIDIA and display" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="DLSS, frame generation and Reflex" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Upscaler, quality, sharpening, frame generation (2x to 4x), Reflex and the frame cap are set in the game, in the F10 menu (Picture page), and kept in data\...\settings.ini: the same values as before, nothing is overwritten here. DLSS frame generation always goes through NVIDIA Streamline (bin\streamline); the files are found by the launcher." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Multi frame generation on RTX 40" /><ComboBox x:Name="CmbMfgUnlock" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: 3x and up with DLSS on RTX 40 cards (NVIDIA model and Streamline changed in memory only). Not needed on RTX 50." /></StackPanel></UniformGrid></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Memory and licences" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Streamed texture budget (MB)" /><TextBox x:Name="TxtStreamBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or a number as 2000 (lower only)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Card memory budget (MB)" /><TextBox x:Name="TxtCardBudget" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="default, or about 2/3 of the VRAM if Committed climbs." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Audio DSP passthrough" /><ComboBox x:Name="CmbDsp" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="On: audio through the DSP blocks the layer cannot compute passes instead of silence." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Add-ons you own (store ids, comma separated)" /><TextBox x:Name="TxtOwned" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Leave out any you do not own." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="NVIDIA driver profile" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Kurodment.exe needs NVIDIA's shader heap setting in its driver profile, once (without it ray tracing can crash the game). Windows asks for administrator rights." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnShaderHeap" Style="{StaticResource Secondary}" Content="Set shader heap (admin)" Margin="0,0,8,8" /><TextBlock x:Name="LblShaderHeap" Margin="0,0,0,8" VerticalAlignment="Center" Style="{StaticResource Desc}" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTest" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Switches" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Switches (also in the game: F10, Kurodment Test page)" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Each row is also a row of the F10 menu, which changes it while the game runs. Here &quot;F10 / default&quot; leaves it to F10 (and to the build's default). A value chosen here is the starting value; a value other than default chosen in F10 wins over it. See TEST-LISTESI.md." /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Skip empty lists  (LARP_SKIP_EMPTY_LISTS)" /><ComboBox x:Name="CmbSkipEmptyLists" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Lists that hold nothing are not sent to the GPU." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Async pipeline compile  (LARP_COMPILE_ASYNC)" /><ComboBox x:Name="CmbCompileAsync" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. A draw whose pipeline is not made yet is skipped." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Pipeline wait budget  (LARP_PIPELINE_WAIT_MS)" /><ComboBox x:Name="CmbPipelineWaitMs" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Per-frame wait for pipelines in ms; Off = unlimited." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Even frame pacing  (LARP_EVEN_PACING)" /><ComboBox x:Name="CmbEvenPacing" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Frames begin at least one interval apart." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Frame gen camera  (LARP_SL_NEUTRAL_CAMERA)" /><ComboBox x:Name="CmbSlNeutralCamera" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. DLSS frame generation leaves the camera's motion to the motion vectors (less edge ghosting?)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Indirect wait  (LARP_INDIRECT_WAIT)" /><ComboBox x:Name="CmbIndirectWait" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Live in F10. Indirect draws wait for their pipelines: no device-removed." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Placed view padding  (LARP_PLACED_PADDING)" /><ComboBox x:Name="CmbPlacedPadding" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Keeps memory flat in long sessions." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="NVIDIA float forms  (LARP_HOST_FLOAT)" /><ComboBox x:Name="CmbHostFloat" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start AND a new precompile: the translated shaders change. No measurement upstream; off." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Child entity guard  (LARP_CHILD_GUARD)" /><ComboBox x:Name="CmbChildGuard" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. On by default; turn off if something misbehaves." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Tiled shadow form  (LARP_TILED_SHADOWS)" /><ComboBox x:Name="CmbTiledShadows" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Next start. Pairs: no blocks in local-light shadows. Precompile after a change." /></StackPanel></UniformGrid></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageCache" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Cache" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Shader and pipeline cache" /><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Cache folder" /><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBox x:Name="TxtCacheDir" /><Button x:Name="BtnBrowseCache" Style="{StaticResource Secondary}" Content="Browse..." Grid.Column="1" Margin="8,0,0,0" /><Button x:Name="BtnOpenCache" Style="{StaticResource Secondary}" Content="Open" Grid.Column="2" Margin="8,0,0,0" /></Grid><TextBlock x:Name="LblCacheStats" Margin="0,0,0,10" Style="{StaticResource Value}" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="The cache is Kurodment's own: translated shaders, pipelines, the DirectStorage cache. It is never repaired or rewritten by the launcher. When the translation changes (a new build, a changed Tiled shadow form) the next PRECOMPILE PIPELINES makes the new ones; old ones stay until you delete the folder." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnRefreshCache" Style="{StaticResource Secondary}" Content="Scan" Margin="0,0,8,8" /><Button x:Name="BtnPrecompileMgr" Style="{StaticResource Secondary}" Content="Precompile pipelines" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer><ScrollViewer VerticalScrollBarVisibility="Auto" x:Name="PageTools" Visibility="Collapsed"><StackPanel Margin="28,24,28,24"><TextBlock Text="Tools" Style="{StaticResource PageTitle}" /><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="After a run" /><UniformGrid Columns="2"><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Write reports after the game" /><ComboBox x:Name="CmbReport" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="fps-report, ab-report, diag-report (as series-s did)." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Measure the run (diag)" /><ComboBox x:Name="CmbDiag" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="CPU sampler minute 2-12, card time by pass." /></StackPanel><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Timing reports in the log" /><ComboBox x:Name="CmbPerfLog" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="Off, On, Full (card time by pass too)." /></StackPanel></UniformGrid><StackPanel Margin="0,0,12,12"><TextBlock Margin="0,0,0,4" Style="{StaticResource Label}" Text="Extra switches  NAME=value,NAME=value  (only LARP_*)" /><TextBox x:Name="TxtExtraEnv" /><TextBlock Margin="0,3,0,0" TextWrapping="Wrap" Style="{StaticResource Hint}" Text="They win over every row. The four old extra_env values are rows of 03 now." /></StackPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Measure and report" /><TextBlock Margin="0,0,0,10" TextWrapping="Wrap" Style="{StaticResource Desc}" Text="Starts the game by itself, presses through the menus, measures 90 seconds in the world and writes the result to logs\fps-history.csv. It takes over the screen for about 4 minutes. Asked before it starts." /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnBench" Style="{StaticResource Secondary}" Content="Run bench (about 4 min)" Margin="0,0,8,8" /><Button x:Name="BtnFpsReport" Style="{StaticResource Secondary}" Content="FPS report" Margin="0,0,8,8" /><Button x:Name="BtnAbReport" Style="{StaticResource Secondary}" Content="A/B report" Margin="0,0,8,8" /><Button x:Name="BtnDiagReport" Style="{StaticResource Secondary}" Content="Diagnostics report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource CardTitle}" Text="Folders and logs" /><WrapPanel Margin="0,4,0,0"><Button x:Name="BtnOpenLogs" Style="{StaticResource Secondary}" Content="Open logs" Margin="0,0,8,8" /><Button x:Name="BtnOpenData" Style="{StaticResource Secondary}" Content="Open saves and data" Margin="0,0,8,8" /><Button x:Name="BtnOpenRoot" Style="{StaticResource Secondary}" Content="Open install folder" Margin="0,0,8,8" /><Button x:Name="BtnZipLogs" Style="{StaticResource Secondary}" Content="Zip logs for a report" Margin="0,0,8,8" /></WrapPanel></StackPanel></Border></StackPanel></ScrollViewer>
+      </Grid>
     </Grid>
-  </Border>
+
+    <Border Grid.Row="1" Background="#FAFAFA" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,6">
+      <DockPanel>
+        <TextBlock x:Name="FooterRight" VerticalAlignment="Center" DockPanel.Dock="Right" Style="{StaticResource Hint}" />
+        <TextBlock x:Name="FooterLeft" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}" />
+      </DockPanel>
+    </Border>
+  </Grid>
 </Window>
+
 '@
 
 $Reader = New-Object System.Xml.XmlNodeReader $Xaml
 $Win    = [Windows.Markup.XamlReader]::Load($Reader)
+$wa = [Windows.SystemParameters]::WorkArea
+if ($Win.Height -gt $wa.Height - 24) { $Win.Height = [Math]::Max($Win.MinHeight, $wa.Height - 24) }
+if ($Win.Width -gt $wa.Width - 24) { $Win.Width = [Math]::Max($Win.MinWidth, $wa.Width - 24) }
 if (Test-Path -LiteralPath $IcoPath) {
     try { $Win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new($IcoPath)) } catch { }
 }
@@ -692,7 +520,7 @@ function Refresh-LaunchSummary {
     $sw = @($spec.Env.Keys | Where-Object { $_ -notin $own } | ForEach-Object { "$($_ -replace '^LARP_','')=$($spec.Env[$_])" })
     $title = Read-KurodmentTitleInfo $Settings.GameDir
     $Ui.LblTitleDetected.Text = if ($title) { "Detected: $($title.Exe)   (saves: data\$($title.TitleId))" } else { 'No game found in this folder.' }
-    $Ui.LblTitleDetected.Foreground = if ($title) { '#20E389' } else { '#FF6B7B' }
+    $Ui.LblTitleDetected.Foreground = if ($title) { '#107C10' } else { '#C42B1C' }
     $Ui.LblLaunchSummary.Text = @(
         "Console: $($Settings.Console)   Frame rate: $($Settings.FrameRate)   Intro: $($Settings.Intro)",
         "Precompile before play: $($Settings.Precompile) ($($Settings.PrecompileScope))",
@@ -707,7 +535,7 @@ function Refresh-AllStatus {
     $Ui.LblCacheStats.Text = "Cache: $($stats.Text)"
     $Ui.SideCacheStats.Text = $stats.Text
     $Ui.LblFirstStart.Text = if (-not $stats.Exists -or $stats.Files -lt 100) { "First start: press PRECOMPILE PIPELINES and wait until it ends, then LAUNCH GAME." } else { '' }
-    $Ui.SideEngineStatus.Text = if (Test-Path -LiteralPath $ExePath) { 'bin\Kurodment.exe' } else { 'bin\Kurodment.exe MISSING' }
+    $Ui.SideEngineStatus.Text = if (Test-Path -LiteralPath $ExePath) { 'bin\Kurodment.exe' } else { 'bin\Kurodment.exe is missing' }
     $Ui.HdrHwLabel.Text = "$($Hw.Gpu) $($Hw.VramGB) GB | $($Hw.Threads) threads | $($Hw.RamGB) GB RAM"
     $Ui.FooterLeft.Text = "$($Hw.Cpu)"
     Refresh-LaunchSummary
@@ -735,14 +563,14 @@ function Start-KurodmentGame {
     $runArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Self`"", '-Run')
     if ($Settings.Report -eq 'On') { $runArgs += '-Report' }
     Start-Process powershell.exe -WindowStyle Hidden -ArgumentList $runArgs
-    $Ui.FooterRight.Text = 'LAUNCHED // LOG: logs\play.log'
+    $Ui.FooterRight.Text = 'Launched. Log: logs\play.log'
 }
 
 function Run-Precompile {
     Save-AllConfig
     if (-not (Test-GameReady)) { return }
     Start-Process powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Self`"", '-Precompile')
-    $Ui.FooterRight.Text = 'PRECOMPILE STARTED (its own window)'
+    $Ui.FooterRight.Text = 'Precompile started in its own window'
 }
 
 function Start-Script([string]$Name, [string[]]$Extra = @(), [switch]$Hold) {
@@ -780,7 +608,7 @@ $Ui.BtnBrowseCache.Add_Click({
     if ($p) { $Ui.TxtCacheDir.Text = $p; Save-AllConfig; Refresh-AllStatus }
 })
 $Ui.BtnOpenCache.Add_Click({ Open-Folder $Ui.TxtCacheDir.Text })
-$Ui.BtnRefreshCache.Add_Click({ Refresh-AllStatus; $Ui.FooterRight.Text = 'CACHE SCANNED' })
+$Ui.BtnRefreshCache.Add_Click({ Refresh-AllStatus; $Ui.FooterRight.Text = 'Cache scanned' })
 $Ui.BtnOpenLogs.Add_Click({ Open-Folder (Join-Path $RootDir 'logs') })
 $Ui.BtnOpenLogsCore.Add_Click({ Open-Folder (Join-Path $RootDir 'logs') })
 $Ui.BtnOpenData.Add_Click({ Open-Folder (Join-Path $RootDir 'data') })
@@ -790,7 +618,7 @@ $Ui.BtnOpenRoot.Add_Click({ Start-Process explorer.exe "`"$RootDir`"" })
 $Ui.BtnLaunch.Add_Click({ Start-KurodmentGame })
 $Ui.BtnPrecompileCore.Add_Click({ Run-Precompile })
 $Ui.BtnPrecompileMgr.Add_Click({ Run-Precompile })
-$Ui.BtnSaveCore.Add_Click({ Save-AllConfig; Refresh-AllStatus; $Ui.FooterRight.Text = 'CONFIG SAVED TO Kurodment.ini' })
+$Ui.BtnSaveCore.Add_Click({ Save-AllConfig; Refresh-AllStatus; $Ui.FooterRight.Text = 'Settings saved to Kurodment.ini' })
 
 $Ui.BtnShaderHeap.Add_Click({
     if (-not (Test-Path -LiteralPath $ExePath)) { [void](Show-Message 'bin\Kurodment.exe not found.' 'Error'); return }
@@ -806,7 +634,7 @@ $Ui.BtnDiagReport.Add_Click({ Start-Script 'diag-report.ps1' -Hold })
 $Ui.BtnBench.Add_Click({
     Save-AllConfig
     if (-not (Test-GameReady)) { return }
-    $ans = Show-Message "The bench starts the game and takes over the screen for 5 minutes (it presses through the menus by itself), then writes the reports.`n`nStart it now?" 'Question' 'YesNo'
+    $ans = Show-Message "The bench starts the game and takes over the screen for about 4 minutes (it presses through the menus by itself), then writes the result to logsps-history.csv.`n`nStart it now?" 'Question' 'YesNo'
     if ($ans -eq 'Yes') { Start-Script 'bench.ps1' -Hold }
 })
 $Ui.BtnZipLogs.Add_Click({
@@ -820,26 +648,8 @@ $Ui.BtnZipLogs.Add_Click({
 foreach ($n in $ComboDefs.Keys) { $Ui[$n].Add_SelectionChanged({ Refresh-LaunchSummary }) }
 foreach ($n in 'TxtGameDir', 'TxtCacheDir') { $Ui[$n].Add_LostFocus({ Refresh-AllStatus }) }
 
-function Update-ChamferButton {
-    param([System.Windows.Controls.Button]$Btn, [double]$Cut = 11.0)
-    $w = $Btn.ActualWidth; $h = $Btn.ActualHeight
-    if ($w -le 2 -or $h -le 2) { return }
-    $path = $Btn.Template.FindName('Bd', $Btn)
-    if (-not $path) { return }
-    $c = [Math]::Min($Cut, [Math]::Min($w, $h) * 0.4); $p = 0.5
-    $g = New-Object System.Windows.Media.StreamGeometry
-    $ctx = $g.Open()
-    $ctx.BeginFigure((New-Object System.Windows.Point($c, $p)), $true, $true)
-    $ctx.LineTo((New-Object System.Windows.Point(($w - $p), $p)), $true, $false)
-    $ctx.LineTo((New-Object System.Windows.Point(($w - $p), ($h - $c))), $true, $false)
-    $ctx.LineTo((New-Object System.Windows.Point(($w - $c), ($h - $p))), $true, $false)
-    $ctx.LineTo((New-Object System.Windows.Point($p, ($h - $p))), $true, $false)
-    $ctx.LineTo((New-Object System.Windows.Point($p, $c)), $true, $false)
-    $ctx.Close(); $g.Freeze()
-    $path.Data = $g
-}
-$Ui.BtnLaunch.Add_Loaded({ param($s, $e) Update-ChamferButton $s })
-$Ui.BtnLaunch.Add_SizeChanged({ param($s, $e) Update-ChamferButton $s })
+# The window uses the system title bar: save the settings whenever it closes.
+$Win.Add_Closing({ try { Save-AllConfig } catch { } })
 
 Apply-UiFromSettings
 Refresh-AllStatus
