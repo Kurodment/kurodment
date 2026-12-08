@@ -54,10 +54,10 @@
  * scripts/gen-crc32-consts.py and the following blog posts and papers:
  *
  *	"An alternative exposition of crc32_4k_pclmulqdq"
- *	https://www.corsix.org/content/alternative-exposition-crc32_4k_pclmulqdq
+ *	[link removed]
  *
  *	"Fast CRC Computation for Generic Polynomials Using PCLMULQDQ Instruction"
- *	https://www.intel.com/content/dam/www/public/us/en/documents/white-papers/fast-crc-computation-generic-polynomials-pclmulqdq-paper.pdf
+ *	[link removed]
  *
  * The original pclmulqdq instruction does one 64x64 to 128-bit carryless
  * multiplication.  The VPCLMULQDQ feature added instructions that do two
@@ -395,7 +395,7 @@ reduce_x0:
 	 * reduce it modulo the generator polynomial G.  This gives the CRC.
 	 *
 	 * This implementation matches that used in crc-pclmul-template.S from
-	 * https://lore.kernel.org/r/20250210174540.161705-4-ebiggers@kernel.org/
+	 * [link removed]
 	 * with the parameters n=32 and LSB_CRC=1 (what the gzip CRC uses).  See
 	 * there for a detailed explanation of the math used here.
 	 */

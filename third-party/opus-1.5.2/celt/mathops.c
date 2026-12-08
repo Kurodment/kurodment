@@ -45,7 +45,7 @@ unsigned isqrt32(opus_uint32 _val){
   unsigned g;
   int      bshift;
   /*Uses the second method from
-     http://www.azillionmonkeys.com/qed/sqroot.html
+     [link removed]
     The main idea is to search for the largest binary digit b such that
      (g+b)*(g+b) <= _val, and add it to the solution g.*/
   g=0;

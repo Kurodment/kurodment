@@ -43,7 +43,7 @@
 								  __MINGW64_VERSION_BUGFIX) <= D3D12MA_MAKE_MINGW_VERSION(11, 0, 1)
         #if defined(__has_include)
             #if !__has_include(<dxguids.h>)
-                #error "mingw or gcc detected. dxguids.h is needed. You can grab it from https://github.com/microsoft/DirectX-Headers or if you're on Ubuntu just run sudo apt install directx-headers-dev"
+                #error "mingw or gcc detected. dxguids.h is needed. You can grab it from [link removed] or if you're on Ubuntu just run sudo apt install directx-headers-dev"
             #endif
         #endif
         #include <guiddef.h>
@@ -595,7 +595,7 @@ static UINT64 HeapFlagsToAlignment(D3D12_HEAP_FLAGS flags, bool denyMsaaTextures
     application must decide whether the heap will contain multi-sample
     anti-aliasing (MSAA), in which case, the application must choose [this flag].
 
-    https://docs.microsoft.com/en-us/windows/desktop/api/d3d12/ns-d3d12-d3d12_heap_desc
+    [link removed]
     */
 
     if (denyMsaaTextures)
@@ -4638,7 +4638,7 @@ public:
 private:
     // According to original paper it should be preferable 4 or 5:
     // M. Masmano, I. Ripoll, A. Crespo, and J. Real "TLSF: a New Dynamic Memory Allocator for Real-Time Systems"
-    // http://www.gii.upv.es/tlsf/files/ecrts04_tlsf.pdf
+    // [link removed]
     static const UINT8 SECOND_LEVEL_INDEX = 5;
     static const UINT16 SMALL_BUFFER_SIZE = 256;
     static const UINT INITIAL_BLOCK_ALLOC_COUNT = 16;
@@ -8303,7 +8303,7 @@ HRESULT AllocatorPimpl::GetResourceAllocationInfo(
     {
         /*
         The algorithm here is based on Microsoft sample: "Small Resources Sample"
-        https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12SmallResources
+        [link removed]
         */
         const UINT64 smallAlignmentToTry = inOutResourceDesc.SampleDesc.Count > 1 ?
             D3D12_SMALL_MSAA_RESOURCE_PLACEMENT_ALIGNMENT :

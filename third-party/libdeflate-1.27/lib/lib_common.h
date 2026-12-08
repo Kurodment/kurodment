@@ -70,7 +70,7 @@ void libdeflate_aligned_free(free_func_t free_func, void *ptr);
 /*
  * With -ffreestanding, <string.h> may be missing, and we must provide
  * implementations of memset(), memcpy(), memmove(), and memcmp().
- * See https://gcc.gnu.org/onlinedocs/gcc/Standards.html
+ * See [link removed]
  *
  * Also, -ffreestanding disables interpreting calls to these functions as
  * built-ins.  E.g., calling memcpy(&v, p, WORDBYTES) will make a function call,

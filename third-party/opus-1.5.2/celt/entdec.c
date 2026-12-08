@@ -48,7 +48,7 @@
    the process is carried out with no rounding errors.
 
   An excellent description of implementation details is available at
-   http://www.arturocampos.com/ac_range.html
+   [link removed]
   A recent work \cite{MNW98} which proposes several changes to arithmetic
    encoding for efficiency actually re-discovers many of the principles
    behind range encoding, and presents a good theoretical analysis of them.
@@ -85,7 +85,7 @@
    number=3,
    pages="256--294",
    month=Jul,
-   URL="http://www.stanford.edu/class/ee398a/handouts/papers/Moffat98ArithmCoding.pdf"
+   URL="[link removed]"
   }*/
 
 static int ec_read_byte(ec_dec *_this){

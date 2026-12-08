@@ -64,8 +64,8 @@ Documentation of all members: D3D12MemAlloc.h
         
 \section main_see_also Web links
 
-- [Direct3D 12 Memory Allocator at GPUOpen.com](https://gpuopen.com/d3d12-memory-allocator/) - product page
-- [GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator at GitHub.com](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator) - source code repository
+- Direct3D 12 Memory Allocator at GPUOpen.com - product page
+- GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator at GitHub.com - source code repository
 */
 
 // If using this library on a platform different than Windows PC or want to use different version of DXGI,
@@ -1948,17 +1948,17 @@ It also makes use of the "small texture alignment" automatically, so you don't n
 
 <b>Which version should I pick?</b>
 
-You can just pick [the latest version from the "master" branch](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator).
+You can just pick the latest version from the "master" branch.
 It is kept in a good shape most of the time, compiling and working correctly,
 with no compatibility-breaking changes and no unfinished code.
 
 If you want an even more stable version, you can pick
-[the latest official release](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/releases).
+the latest official release.
 Current code from the master branch is occasionally tagged as a release,
-with [CHANGELOG](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/blob/master/CHANGELOG.md)
+with CHANGELOG
 carefully curated to enumerate all important changes since the previous version.
 
-The library uses [Semantic Versioning](https://semver.org/),
+The library uses Semantic Versioning,
 which means versions that only differ in the patch number are forward and backward compatible
 (e.g., only fixing some bugs), while versions that differ in the minor number are backward compatible
 (e.g., only adding new functions to the API, but not removing or changing existing ones).
@@ -2004,7 +2004,7 @@ do not appreciate all the latest features that the language has to offer.
 %D3D12MA is a C++ library in similar style as DX12.
 Bindings to other programming languages are out of scope of this project,
 but they are welcome as external projects.
-Some of them are listed in [README.md, "See also" section](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/?tab=readme-ov-file#see-also),
+Some of them are listed in README.md, "See also" section,
 including binding to C.
 Before using any of them, please check if they are still maintained and updated to use a recent version of %D3D12MA.
 
@@ -2023,7 +2023,7 @@ It doesn't give AMD GPUs any advantage over any other GPUs.
 <b>What DirectX 12 versions are supported?</b>
 
 %D3D12MA is updated to support latest versions of DirectX 12, as available through recent retail versions of the
-[DirectX 12 Agility SDK](https://devblogs.microsoft.com/directx/directx12agility/).
+DirectX 12 Agility SDK.
 Support for new features added in the preview version of the Agility SDK is developed on separate branches until they are included in the retail version.
 
 The library also supports older versions down to the base DX12 shipping with Windows SDK.
@@ -2033,7 +2033,7 @@ Features added by later versions of the Agility SDK are automatically enabled co
 <b>Does it support other graphics APIs, like Vulkan(R)?</b>
 
 No, but we offer an equivalent library for Vulkan:
-[Vulkan Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator).
+Vulkan Memory Allocator.
 It uses the same core allocation algorithm.
 It also shares many features with %D3D12MA, like the support for custom pools and virtual allocator.
 However, it is not identical in terms of the features supported.
@@ -2064,7 +2064,7 @@ describe core concepts of the library, good practices, etc.
 The entire documentation is written in form of code comments inside "D3D12MemAlloc.h", in Doxygen format.
 You can access it in multiple ways:
 
-- Browsable online: https://gpuopen-librariesandsdks.github.io/D3D12MemoryAllocator/html/
+- Browsable online: [link removed]
 - Local HTML pages available after you clone the repository and open file "docs\html\index.html".
 - You can rebuild the documentation in HTML or some other format from the source code using Doxygen.
   Configuration file "Doxyfile" is part of the repository.
@@ -2079,7 +2079,7 @@ as well as some AAA games.
 <b>How can I contribute to the project?</b>
 
 If you have an idea for improvement or a feature request,
-you can go to [the library repository](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator)
+you can go to the library repository
 and create an Issue ticket, describing your idea.
 You can also implement it yourself by forking the repository, making changes to the code,
 and creating a Pull request.
@@ -3651,7 +3651,7 @@ Margins do not apply to \ref virtual_allocator.
 
 \section general_considerations_versioning_and_compatibility Versioning and compatibility
 
-The library uses [**Semantic Versioning**](https://semver.org/),
+The library uses **Semantic Versioning**,
 which means version numbers follow convention: Major.Minor.Patch (e.g. 2.3.0), where:
 
 - Incremented Patch version means a release is backward- and forward-compatible,

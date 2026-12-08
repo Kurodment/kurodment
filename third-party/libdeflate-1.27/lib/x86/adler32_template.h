@@ -304,7 +304,7 @@ ADD_SUFFIX(adler32_x86)(u32 adler, const u8 *p, size_t len)
 				/*
 				 * Workaround for gcc bug where it generates
 				 * unnecessary move instructions
-				 * (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=107892)
+				 * ([link removed])
 				 */
 			#if GCC_PREREQ(1, 0)
 				__asm__("" : "+v" (data_a), "+v" (data_b),
@@ -477,7 +477,7 @@ ADD_SUFFIX(adler32_x86)(u32 adler, const u8 *p, size_t len)
 				/*
 				 * Workaround for gcc bug where it generates
 				 * unnecessary move instructions
-				 * (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=107892)
+				 * ([link removed])
 				 */
 			#if GCC_PREREQ(1, 0)
 				__asm__("" : "+x" (v_s1), "+x" (v_s1_sums),

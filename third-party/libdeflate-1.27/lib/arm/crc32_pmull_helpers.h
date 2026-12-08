@@ -74,7 +74,7 @@ ADD_SUFFIX(clmul_high)(uint8x16_t a, poly64x2_t b)
 #ifdef __clang__
 	/*
 	 * Use inline asm to ensure that pmull2 is really used.  This works
-	 * around clang bug https://github.com/llvm/llvm-project/issues/52868.
+	 * around clang bug [link removed]
 	 */
 	uint8x16_t res;
 

@@ -105,7 +105,7 @@
 // Requires standard C types: stdint.h
 // Requires a collection of standard math intrinsics.
 //  - Requires VS2013 when not using GCC to get exp2() and log2().
-//  - https://blogs.msdn.microsoft.com/vcblog/2013/07/19/c99-library-support-in-visual-studio-2013/
+//  - [link removed]
 //------------------------------------------------------------------------------------------------------------------------------
 // This provides a minimum subset of functionality compared to the GPU parts.
 //==============================================================================================================================
@@ -1106,7 +1106,7 @@
   #define ASW4 min16int4
 //==============================================================================================================================
   // Need to use manual unpack to get optimal execution (don't use packed types in buffers directly).
-  // Unpack requires this pattern: https://gpuopen.com/first-steps-implementing-fp16/
+  // Unpack requires this pattern: [link removed]
   AH2 AH2_AU1_x(AU1 x){AF2 t=f16tof32(AU2(x&0xFFFF,x>>16));return AH2(t);}
   AH4 AH4_AU2_x(AU2 x){return AH4(AH2_AU1_x(x.x),AH2_AU1_x(x.y));}
   AW2 AW2_AU1_x(AU1 x){AU2 t=AU2(x&0xFFFF,x>>16);return AW2(t);}
@@ -1368,10 +1368,10 @@
 //------------------------------------------------------------------------------------------------------------------------------
 // Michal Drobot has an excellent presentation on these: "Low Level Optimizations For GCN",
 //  - Idea dates back to SGI, then to Quake 3, etc.
-//  - https://michaldrobot.files.wordpress.com/2014/05/gcn_alu_opt_digitaldragons2014.pdf
+//  - [link removed]
 //     - sqrt(x)=rsqrt(x)*x
 //     - rcp(x)=rsqrt(x)*rsqrt(x) for positive x
-//  - https://github.com/michaldrobot/ShaderFastLibs/blob/master/ShaderFastMathLib.h
+//  - [link removed]
 //------------------------------------------------------------------------------------------------------------------------------
 // These below are from perhaps less complete searching for optimal.
 // Used FP16 normal range for testing with +4096 32-bit step size for sampling error.
@@ -1429,7 +1429,7 @@
 // Both input and output is {0.0-1.0}, and where output 1.0 represents 10000.0 cd/m^2.
 // All constants are only specified to FP32 precision.
 // External PQ source reference,
-//  - https://github.com/ampas/aces-dev/blob/master/transforms/ctl/utilities/ACESlib.Utilities_Color.a1.0.1.ctl
+//  - [link removed]
 //------------------------------------------------------------------------------------------------------------------------------
 // PACKED VERSIONS
 // ===============

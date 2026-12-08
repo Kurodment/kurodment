@@ -95,7 +95,7 @@ os_supports_avx512(u64 xcr0)
 	/*
 	 * The Darwin kernel had a bug where it could corrupt the opmask
 	 * registers.  See
-	 * https://community.intel.com/t5/Software-Tuning-Performance/MacOS-Darwin-kernel-bug-clobbers-AVX-512-opmask-register-state/m-p/1327259
+	 * [link removed]
 	 * Darwin also does not initially set the XCR0 bits for AVX512, but they
 	 * are set if the thread tries to use AVX512 anyway.  Thus, to safely
 	 * and consistently use AVX512 on macOS we'd need to check the kernel

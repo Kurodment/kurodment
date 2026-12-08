@@ -453,11 +453,11 @@ static forceinline u64 bswap64(u64 v)
  *
  * We no longer use the "packed struct" approach to unaligned accesses, as that
  * is nonstandard, has unclear semantics, and doesn't receive enough testing
- * (see https://gcc.gnu.org/bugzilla/show_bug.cgi?id=94994).
+ * (see [link removed]).
  *
  * arm32 with __ARM_FEATURE_UNALIGNED in gcc 5 and earlier is a known exception
  * where memcpy() generates inefficient code
- * (https://gcc.gnu.org/bugzilla/show_bug.cgi?id=67366).  However, we no longer
+ * ([link removed]).  However, we no longer
  * consider that one case important enough to maintain different code for.
  * If you run into it, please just use a newer version of gcc (or use clang).
  *

@@ -77,7 +77,7 @@ static const unsigned char band_allocation[] = {
 #ifdef CUSTOM_MODES
 
 /* Defining 25 critical bands for the full 0-20 kHz audio bandwidth
-   Taken from http://ccrma.stanford.edu/~jos/bbt/Bark_Frequency_Scale.html */
+   Taken from [link removed] */
 #define BARK_BANDS 25
 static const opus_int16 bark_freq[BARK_BANDS+1] = {
       0,   100,   200,   300,   400,

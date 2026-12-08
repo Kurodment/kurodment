@@ -54,7 +54,7 @@
    number=3,
    pages="256--294",
    month=Jul,
-   URL="http://www.stanford.edu/class/ee398/handouts/papers/Moffat98ArithmCoding.pdf"
+   URL="[link removed]"
   }*/
 
 static int ec_write_byte(ec_enc *_this,unsigned _value){

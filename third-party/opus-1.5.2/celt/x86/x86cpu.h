@@ -68,7 +68,7 @@ int opus_select_arch(void);
   Use this to work around those restrictions (which should hopefully all get
    optimized to a single MOVD instruction).
   GCC implemented _mm_loadu_si32() since GCC 11; HOWEVER, there is a bug!
-  https://gcc.gnu.org/bugzilla/show_bug.cgi?id=99754
+  [link removed]
   LLVM implemented _mm_loadu_si32() since Clang 8.0, however the
    __clang_major__ version number macro is unreliable, as vendors
    (specifically, Apple) will use different numbering schemes than upstream.
@@ -76,7 +76,7 @@ int opus_select_arch(void);
    detection support for specific SIMD functions.
   We follow the approach from the SIMDe project and instead detect unrelated
    features that should be available in the version we want (see
-   <https://github.com/simd-everywhere/simde/blob/master/simde/simde-detect-clang.h>).*/
+   [link removed]).*/
 #  if defined(__clang__)
 #   if __has_warning("-Wextra-semi-stmt") || \
  __has_builtin(__builtin_rotateleft32)
