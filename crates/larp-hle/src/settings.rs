@@ -286,6 +286,9 @@ fn ours(target: Target, value: Option<f64>) {
                 TestOpt::TiledShadows => larp_gpu::ktest::set_tiled_shadows(value),
                 TestOpt::HostFloat => larp_gpu::ktest::set_host_float(value),
                 TestOpt::ChildGuard => crate::crashguard::set_choice(value),
+                TestOpt::PackB => larp_gpu::ktest::set_pack(larp_gpu::ktest::Pack::B, value),
+                TestOpt::PackC => larp_gpu::ktest::set_pack(larp_gpu::ktest::Pack::C, value),
+                TestOpt::PackD => larp_gpu::ktest::set_pack(larp_gpu::ktest::Pack::D, value),
             }
         }
         Target::Field { .. } | Target::OutputSize { .. } => {}
@@ -1074,13 +1077,16 @@ mod kurodment_test_tests {
             "tiled_shadows",
             "host_float",
             "child_guard",
+            "pack_b",
+            "pack_c",
+            "pack_d",
         ] {
             assert!(section.contains(&format!("\n{key} = default")), "{key} missing from [test]");
         }
-        assert_eq!(SETTINGS.iter().filter(|s| s.page == Page::Test).count(), 10);
+        assert_eq!(SETTINGS.iter().filter(|s| s.page == Page::Test).count(), 13);
         // Restart-only rows say so, the live ones take effect at once.
         for s in SETTINGS.iter().filter(|s| s.page == Page::Test) {
-            let live = !matches!(s.target, Target::Test(TestOpt::PlacedPadding | TestOpt::TiledShadows | TestOpt::HostFloat | TestOpt::ChildGuard));
+            let live = !matches!(s.target, Target::Test(TestOpt::PlacedPadding | TestOpt::TiledShadows | TestOpt::HostFloat | TestOpt::ChildGuard | TestOpt::PackB | TestOpt::PackC | TestOpt::PackD));
             assert_eq!(matches!(s.when, larp_game::settings::When::Now), live, "{}", s.key);
         }
     }

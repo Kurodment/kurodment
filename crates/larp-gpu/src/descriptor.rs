@@ -135,6 +135,24 @@ const VIEWS_KIND: u32 = 0;
 const SAMPLERS: u32 = 1;
 const SHADER_VISIBLE: u32 = 1;
 
+/// mikakod (larp-homie 97bf394), via bandaid (dsvk, GPL-3.0; pack B, a million by default): how many table entries
+/// of views without a resource are kept ([`Views::ownerless`]). A placed view that no longer fits in a record
+/// becomes such an entry, some 15,000 a second once the shapes are full; kept for the run they took 16.7 GB after 70
+/// minutes and the frame time doubled. A descriptor names the view it was written with for a frame or a few, so the
+/// oldest of a million are long out of use. `LARP_OWNERLESS_VIEWS=<n>` keeps `n` (0: all, as before).
+fn ownerless_cap() -> usize {
+    static CAP: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *CAP.get_or_init(|| {
+        let cap = crate::ktest::pack_switch(crate::ktest::Pack::B, "LARP_OWNERLESS_VIEWS", "1048576")
+            .and_then(|v| v.trim().parse().ok())
+            .unwrap_or(0);
+        if cap > 0 {
+            tracing::info!(cap, "views: at most {cap} table entries of views without a resource are kept (LARP_OWNERLESS_VIEWS, pack B)");
+        }
+        cap
+    })
+}
+
 #[cfg(test)]
 pub(crate) fn test_view_heap() -> Box<Heap> {
     Box::new(Heap { object: Object::new(&FUNCTIONS),
@@ -506,6 +524,11 @@ struct Views {
     /// Entries naming each resource.
     by_resource: std::collections::BTreeMap<usize, Vec<u32>>,
     free: Vec<u32>,
+    /// mikakod (larp-homie 97bf394): table entries of views with no
+    /// resource, oldest first ([`Views::entry`]). A placed view that no
+    /// longer fits in a record becomes one of these, and nothing else ever
+    /// frees it.
+    ownerless: std::collections::VecDeque<(u32, u32)>,
     /// How many shapes of views of placed memory there are
     /// ([`SHAPE_PAGES`]; the number of each: [`SHAPE_INDEX`]).
     shapes: usize,
@@ -516,6 +539,7 @@ static VIEWS: std::sync::Mutex<Views> = std::sync::Mutex::new(Views {
     index: std::collections::BTreeMap::new(),
     by_resource: std::collections::BTreeMap::new(),
     free: Vec::new(),
+    ownerless: std::collections::VecDeque::new(),
     shapes: 0,
 });
 const VIEW_TAG: u32 = u32::from_le_bytes(*b"vVIE");
@@ -832,6 +856,48 @@ impl Views {
     /// The record words of `view` as a table entry: its entry (a new or a
     /// freed one if the view is not there yet) and that entry's generation.
     fn entry(&mut self, view: View) -> [u32; 2] {
+        self.entry_kept(view, ownerless_cap())
+    }
+
+    /// mikakod (larp-homie 97bf394): [`entry`](Self::entry), keeping at
+    /// most `cap` entries of views without a resource (0: all).
+    fn entry_kept(&mut self, view: View, cap: usize) -> [u32; 2] {
+        if cap == 0 {
+            return self.entry_made(view);
+        }
+        let ownerless = view.resources() == [0, 0] && matches!(view, View::Constant(..) | View::Placed(..));
+        let fresh = !self.index.contains_key(&view);
+        let words = self.entry_made(view);
+        if ownerless && fresh {
+            self.ownerless.push_back((words[0], words[1]));
+            while self.ownerless.len() > cap {
+                let Some((i, generation)) = self.ownerless.pop_front() else { break };
+                self.free_ownerless(i, generation);
+            }
+        }
+        words
+    }
+
+    /// Frees entry `i` if it still holds the view it had at `generation`
+    /// (it may have been freed and made again for another view since).
+    /// A slot still naming that generation reads as no view. The host
+    /// descriptor stays until the title writes the slot again: these are
+    /// the oldest of a million, and a placed view is rewritten within a
+    /// frame, so telling the heap pass to remake them would null a slot
+    /// the title has not replaced yet.
+    fn free_ownerless(&mut self, i: u32, generation: u32) {
+        let Some((view, current)) = self.list.get(i as usize).cloned() else {
+            return;
+        };
+        if current != generation || self.index.get(&view) != Some(&i) {
+            return;
+        }
+        self.index.remove(&view);
+        self.list[i as usize].1 = ((generation + 1) & GENERATIONS).max(1);
+        self.free.push(i);
+    }
+
+    fn entry_made(&mut self, view: View) -> [u32; 2] {
         let i = match self.index.get(&view) {
             Some(&i) => i,
             None => {

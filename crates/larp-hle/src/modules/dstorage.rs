@@ -1108,7 +1108,50 @@ fn inflate(source: &[u8], out: &mut [u8]) -> Result<usize, HRESULT> {
     stats::timed(Phase::Inflate, || inflate_into(source, out))
 }
 
+/// `LARP_INFLATE=libdeflate` (pack D, on; `LARP_INFLATE=zlib` or `0` is the way back; bandaid, dsvk, GPL-3.0): a
+/// request's zlib stream is inflated whole into a buffer of known size, the case libdeflate 1.27's whole-buffer
+/// decompressor is made for (`larp_deflate`, MIT, built from `third-party/libdeflate-1.27`; its fast paths chosen at
+/// run time), one decompressor a thread. bandaid measured the storage threads at about 47 ms of processor a frame
+/// in a heavy scene, 57 % of it in zlib_rs's streaming inflate. Read once.
+fn libdeflate_on() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = larp_gpu::ktest::pack_switch(larp_gpu::ktest::Pack::D, "LARP_INFLATE", "libdeflate")
+            .is_some_and(|v| v.trim() == "libdeflate");
+        tracing::info!(on, "dstorage: zlib streams inflated with libdeflate 1.27 (LARP_INFLATE, pack D)");
+        on
+    })
+}
+
+/// libdeflate, one decompressor a thread: the same answers as [`inflate_zlib`] (the stream must end within `out`,
+/// it may be shorter; anything else is invalid data; its Adler-32 is checked).
+fn inflate_libdeflate(source: &[u8], out: &mut [u8]) -> Result<usize, HRESULT> {
+    thread_local! {
+        static D: std::cell::RefCell<Option<larp_deflate::Decompressor>> = const { std::cell::RefCell::new(None) };
+    }
+    D.with_borrow_mut(|d| {
+        if d.is_none() {
+            *d = larp_deflate::Decompressor::new();
+        }
+        let Some(d) = d.as_mut() else {
+            tracing::debug!("dstorage: libdeflate: no decompressor");
+            return Err(INVALID_DATA);
+        };
+        d.zlib(source, out).map_err(|e| {
+            tracing::debug!(result = e.0, "dstorage: zlib stream (libdeflate)");
+            INVALID_DATA
+        })
+    })
+}
+
 fn inflate_into(source: &[u8], out: &mut [u8]) -> Result<usize, HRESULT> {
+    if libdeflate_on() {
+        return inflate_libdeflate(source, out);
+    }
+    inflate_zlib(source, out)
+}
+
+fn inflate_zlib(source: &[u8], out: &mut [u8]) -> Result<usize, HRESULT> {
     thread_local! {
         static INFLATE: std::cell::RefCell<zlib_rs::Inflate> =
             std::cell::RefCell::new(zlib_rs::Inflate::new(true, 15));

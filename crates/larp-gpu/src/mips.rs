@@ -1082,6 +1082,12 @@ pub fn landed(into: Destination, ok: bool) {
         Work::Change { id, shape, hosted, new, cpu, image, origin } => {
             let image = shifted_image(image);
             let d = detile(&shape, &hosted, new, b.offset, bytes, cpu, image.as_ref(), DETILED_BYTES, kept_check());
+            // bandaid, `LARP_TEX_AHEAD=1`: the texture its upload goes into
+            // is made here, with no lock held, before the upload is queued,
+            // so the submission's drain finds it made (`Host::mips_send`).
+            if d.upload.is_some() && tex_ahead() {
+                let _ = hosted.texture(crate::texevents::Maker::Thread);
+            }
             (id, d, shape, new, origin)
         }
     };
@@ -1809,6 +1815,24 @@ pub(crate) fn kept_bytes() -> u64 {
 /// (`Host::mips_send`).
 pub(crate) fn submission() {
     with_mips(|m| m.store.trim());
+}
+
+/// bandaid (dsvk, GPL-3.0), `LARP_TEX_AHEAD=1` (pack B, on): a mip handle's texture is
+/// made where its read lands and is detiled ([`landed`], on the storage
+/// worker that served the read), before its upload is queued, in place of
+/// at the first submission that drains the upload (`Host::mips_send`, under
+/// the submission's lock). The same texture, made once (whoever comes first
+/// makes it); a texture made for a change dropped before its drain is let
+/// go with its `Hosted`, as before.
+pub(crate) fn tex_ahead() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = crate::ktest::pack_switch(crate::ktest::Pack::B, "LARP_TEX_AHEAD", "1").is_some_and(|v| v.trim() == "1");
+        if on {
+            tracing::info!("mip handles: textures are made where their reads land, ahead of the submission (LARP_TEX_AHEAD=1)");
+        }
+        on
+    })
 }
 
 /// Diagnostics builds with `LARP_KEPT_CHECK=1` (read once): a change

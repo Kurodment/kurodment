@@ -88,6 +88,50 @@ pub(crate) static EVEN_PACING: Flag = Flag::new("even frame pacing", "LARP_EVEN_
 pub(crate) static SL_NEUTRAL_CAMERA: Flag = Flag::new("Streamline: camera motion left to the motion vectors", "LARP_SL_NEUTRAL_CAMERA", on_unless_zero);
 pub(crate) static PLACED_PADDING: Flag = Flag::new("padding of placed view descriptions cleared", "LARP_PLACED_PADDING", on_unless_zero);
 
+/// Port packs (bandaid, dsvk, GPL-3.0): each is a bundle of that fork's switches, on by default as the fork
+/// ships them. One F10 row per pack is the emergency switch (restart-only: the bundle's parts read their
+/// value once, at their first use). `LARP_PACK_<X>=0` does the same from the environment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pack {
+    /// Copies, heaps, pieces, memory.
+    B,
+    /// Thread placement and priorities.
+    C,
+    /// Small items: pipelines, audio, storage, code patches.
+    D,
+}
+
+pub(crate) static PACK_B: Flag = Flag::new("bandaid pack B: copies, heaps, pieces, memory", "LARP_PACK_B", on_unless_zero);
+pub(crate) static PACK_C: Flag = Flag::new("bandaid pack C: thread placement and priority", "LARP_PACK_C", on_unless_zero);
+pub(crate) static PACK_D: Flag = Flag::new("bandaid pack D: pipelines, audio, storage", "LARP_PACK_D", on_unless_zero);
+
+fn pack_flag(pack: Pack) -> &'static Flag {
+    match pack {
+        Pack::B => &PACK_B,
+        Pack::C => &PACK_C,
+        Pack::D => &PACK_D,
+    }
+}
+
+/// Whether the pack is on (F10's choice, else `LARP_PACK_<X>`, else on).
+pub fn pack_on(pack: Pack) -> bool {
+    pack_flag(pack).get()
+}
+
+/// F10 gives a value to a pack (`None`: `default`), at the start.
+pub fn set_pack(pack: Pack, value: Option<f64>) {
+    pack_flag(pack).set(value.map(|v| v >= 0.5));
+}
+
+/// What a switch of a pack is: the variable as the user set it (any value, `0` included); else, with the
+/// pack on, the fork's own default; else nothing (the switch is off).
+pub fn pack_switch(pack: Pack, var: &str, fork_default: &str) -> Option<String> {
+    match std::env::var(var) {
+        Ok(v) => Some(v),
+        Err(_) => pack_on(pack).then(|| fork_default.to_owned()),
+    }
+}
+
 /// `LARP_PIPELINE_WAIT_MS`: the per-frame wait budget in ms, 0 for none. `u32::MAX`: not read yet.
 static WAIT_MS: AtomicU32 = AtomicU32::new(u32::MAX);
 
@@ -118,13 +162,16 @@ pub fn arm() {
     let on = |f: &Flag| if f.get() { "on" } else { "off" };
     let wait = pipeline_wait().map_or(0, |d| d.as_millis());
     let line = format!(
-        "INDIRECT_WAIT={} SKIP_EMPTY_LISTS={} COMPILE_ASYNC={} EVEN_PACING={} SL_NEUTRAL_CAMERA={} PLACED_PADDING={} PIPELINE_WAIT_MS={wait}",
+        "INDIRECT_WAIT={} SKIP_EMPTY_LISTS={} COMPILE_ASYNC={} EVEN_PACING={} SL_NEUTRAL_CAMERA={} PLACED_PADDING={} PIPELINE_WAIT_MS={wait} PACK_B={} PACK_C={} PACK_D={}",
         on(&INDIRECT_WAIT),
         on(&SKIP_EMPTY_LISTS),
         on(&COMPILE_ASYNC),
         on(&EVEN_PACING),
         on(&SL_NEUTRAL_CAMERA),
         on(&PLACED_PADDING),
+        on(&PACK_B),
+        on(&PACK_C),
+        on(&PACK_D),
     );
     tracing::info!("kurodment test: switches {line}");
 }

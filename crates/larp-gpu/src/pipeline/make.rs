@@ -187,6 +187,13 @@ impl Pending {
             }
             made = host();
         }
+        // bandaid (`LARP_MESH_WARM=1`): a mesh pipeline made in play on a pipeline worker is drawn with once
+        // into a list that never runs, so that the driver's compile of it happens here and not at its first draw.
+        if let Some(p) = made.as_ref() {
+            if p.mesh && mesh_warm() && WORKER_THREAD.get() && !HOLD.load(Ordering::Relaxed) {
+                warm_mesh(p);
+            }
+        }
         let compute = made.is_some() && self.computes();
         let keep = made.is_none() || compute || self.used.load(Ordering::Relaxed) || {
             let _queue = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
@@ -1411,10 +1418,73 @@ fn next() -> Arc<Pending> {
     }
 }
 
+/// bandaid (dsvk, GPL-3.0), `LARP_MESH_WARM=1` (pack D, on): see [`warm_mesh`]. In a heavy scene a frame of 2.9 s
+/// and one of 0.8 s were a translating thread inside `DispatchMesh`, in the driver, for a mesh pipeline the title
+/// had made in play: the driver compiles a mesh pipeline at its first draw, not at its creation.
+fn mesh_warm() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = crate::ktest::pack_switch(crate::ktest::Pack::D, "LARP_MESH_WARM", "1").is_some_and(|v| v.trim() == "1");
+        if on {
+            tracing::info!("pipelines: mesh pipelines made in play are drawn with once on the worker that made them (LARP_MESH_WARM=1)");
+        }
+        on
+    })
+}
+
+thread_local! {
+    /// This is a pipeline worker.
+    static WORKER_THREAD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The worker's list for [`warm_mesh`] and its allocator's lease.
+    static WARM_LIST: std::cell::RefCell<Option<(crate::allocators::Lease, windows::Win32::Graphics::Direct3D12::ID3D12GraphicsCommandList)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Mesh pipelines warmed, and their ms.
+static WARMED: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
+
+/// Records a mesh dispatch with `p` into this worker's own list, which is closed and never run (`LARP_MESH_WARM`).
+fn warm_mesh(p: &HostPipeline) {
+    use windows::core::Interface;
+    let Some(host) = crate::host::host() else { return };
+    let began = Instant::now();
+    WARM_LIST.with_borrow_mut(|slot| {
+        let opened = match slot.take() {
+            Some((lease, list)) => {
+                drop(lease);
+                crate::allocators::open(crate::allocators::DIRECT, &list).map(|lease| (lease, list))
+            }
+            None => crate::allocators::create(crate::allocators::DIRECT, &host.device),
+        };
+        let Ok((lease, list)) = opened else { return };
+        // SAFETY: an open list of ours that is closed below and never executed; live objects.
+        unsafe {
+            list.SetGraphicsRootSignature(&p.root);
+            list.SetPipelineState(&p.pso);
+            if let Ok(l6) = list.cast::<windows::Win32::Graphics::Direct3D12::ID3D12GraphicsCommandList6>() {
+                l6.DispatchMesh(1, 1, 1);
+            }
+            let _ = list.Close();
+        }
+        lease.closed();
+        *slot = Some((lease, list));
+    });
+    WARMED[0].fetch_add(1, Ordering::Relaxed);
+    WARMED[1].fetch_add(began.elapsed().as_micros() as u64, Ordering::Relaxed);
+    let n = WARMED[0].load(Ordering::Relaxed);
+    if n <= 16 || n.is_power_of_two() {
+        tracing::info!(
+            warmed = n,
+            ms_so_far = WARMED[1].load(Ordering::Relaxed) / 1000,
+            this_ms = began.elapsed().as_millis() as u64,
+            "pipelines: a mesh pipeline made in play drawn with once on its worker (LARP_MESH_WARM=1)"
+        );
+    }
+}
+
 /// How many workers make pipelines: three quarters of the logical
-/// processors the process may run on ([`crate::cpus`]), 2 to
-/// 24. A worker is busy for the whole of a compile (the driver's compiler
-/// runs on the calling thread), and the whole set is
+/// processors, 2 to 24. A worker is busy for the whole of a compile (the
+/// driver's compiler runs on the calling thread), and the whole set is
 /// made while the title stands at its menu ([`holding_input`]), where it
 /// has little to do itself. On a 32-thread PC (16 cores) the
 /// driver's compiles run side by side, at a cost each: the 176 compute
@@ -1479,6 +1549,7 @@ fn workers() -> bool {
                         use windows::Win32::System::Threading::*;
                         let _ = SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
                     }
+                    WORKER_THREAD.set(true);
                     loop {
                         let asked = Instant::now();
                         let p = next();

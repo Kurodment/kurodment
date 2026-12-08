@@ -47,6 +47,44 @@ function Get-KurodmentHardware {
     }
 }
 
+# What the launcher recommends for this PC (the button on the Launch page). Rules come from what was measured on the
+# Ryzen 5 7500F / RTX 5060 Ti 16 GB / 32 GB build (the title is CPU-bound there: the CPU prepares a frame in about
+# 5-6 ms and the card runs at about 90 %) and from the published defaults of the forks this build carries.
+function Get-KurodmentRecommended {
+    param($Hw, [hashtable]$Current)
+    $rec = [ordered]@{}
+    $why = New-Object System.Collections.Generic.List[string]
+    # Series S: the lighter console profile; Series X is heavier for every frame (at 4K about 14 fps on an RTX 5060 Ti).
+    $rec.Console = 'Series S'
+    $why.Add('Console Series S: lighter per frame. Series X at 4K ran about 14 fps on an RTX 5060 Ti (the card is the limit there).')
+    # 40 fps cap: best steady result on a 12-thread processor; weaker processors get 30 (the title's own rate).
+    $rec.FrameRate = if ($Hw.Threads -ge 12) { '40' } else { '30' }
+    $why.Add("Frame rate $($rec.FrameRate): the title runs at 30, so 40 is the most a $($Hw.Threads)-thread processor keeps steady." + $(if ($Hw.Threads -lt 12) { ' (under 12 threads: 30)' } else { '' }))
+    $rec.Intro = 'Skip'
+    $rec.Precompile = 'Auto'
+    $rec.PrecompileScope = 'Every Game Shader'
+    $rec.PipelinePreload = 'Drawn (normal)'
+    $rec.DspPassthrough = 'On'
+    $why.Add('Precompile Auto / Every Game Shader, pipelines Drawn: the first start builds the cache, later starts do not stutter.')
+    $rec.MfgUnlock = if ($Hw.Gpu -match 'RTX 40[0-9][0-9]') { 'On' } else { 'Off' }
+    if ($Hw.Gpu -match 'RTX 40[0-9][0-9]') { $why.Add('Multi frame generation unlock On: an RTX 40 card needs it for 3x and up.') }
+    $rec.TiledShadows = if ($Hw.Nvidia) { 'Pairs' } else { 'F10 / default' }
+    if ($Hw.Nvidia) { $why.Add('Tiled shadow form Pairs: no blocks in local-light shadows on NVIDIA (precompile after a change).') }
+    $rec.StreamBudget = 'default'
+    $rec.CardBudget = if ($Hw.VramGB -ge 12 -or $Hw.VramGB -le 0) { 'default' } else { [string][int]($Hw.VramGB * 1024 * 2 / 3) }
+    if ($Hw.VramGB -gt 0 -and $Hw.VramGB -lt 12) { $why.Add("Card memory budget $($rec.CardBudget) MB: about 2/3 of $($Hw.VramGB) GB, so the card does not run out of room.") }
+    # The switch rows go back to the published defaults of the forks (F10 keeps the emergency switches).
+    foreach ($m in $script:KurodmentMap) { if ($m.F10 -and $m.Key -ne 'TiledShadows') { $rec[$m.Key] = 'F10 / default' } }
+    $rec.Diag = 'Off'; $rec.PerfLog = 'Off'; $rec.Report = 'On'
+    $why.Add('Switch rows at "F10 / default" (the forks'' published values), diagnostics off.')
+    $why.Add('In the game (F10 > Picture): output 1080p with DLSS Quality; 4K and Series X are card-bound.')
+    $changes = New-Object System.Collections.Generic.List[string]
+    foreach ($k in $rec.Keys) {
+        if ($Current -and $Current.Contains($k) -and [string]$Current[$k] -ne [string]$rec[$k]) { $changes.Add("$k : $($Current[$k])  ->  $($rec[$k])") }
+    }
+    [pscustomobject]@{ Settings = $rec; Why = $why; Changes = $changes }
+}
+
 function Format-KurodmentBytes {
     param([double]$Bytes)
     if ($Bytes -ge 1GB) { return ('{0:N1} GB' -f ($Bytes / 1GB)) }

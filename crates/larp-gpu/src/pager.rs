@@ -434,6 +434,39 @@ struct State {
     /// What is handed out, by the allocator's own count: blocks of chunks
     /// (their chunks' bytes rounded to 64 KiB), small pages (64 KiB each).
     counted: u64,
+    /// bandaid, [`keep_pages`]: the pages free again but left committed, a
+    /// bit each, and how many.
+    kept_bits: Vec<u64>,
+    kept: u32,
+}
+
+/// bandaid (dsvk, GPL-3.0), `LARP_ARENA_KEEP=<MB>` (pack B: 256 by default): up to that many MB of
+/// the arena's pages given back stay committed, in place of a decommit
+/// (`VirtualFree`) at each block or small page given back and a commit of
+/// fresh pages, zero-filled by the system at their first touch, at the next
+/// hand-out there. A hand-out still commits its pages as before (which,
+/// for pages still committed, only sets them read-write), so the title
+/// finds them as before but for their bytes: the last owner's, as on the
+/// console, where the pager's pool pages are not cleared either; and an
+/// access to memory given back reads those instead of faulting, again as
+/// on the console. The pages kept count as committed in the line.
+fn keep_pages() -> u32 {
+    static PAGES: OnceLock<u32> = OnceLock::new();
+    *PAGES.get_or_init(|| {
+        // Pack B (on): 256 MB, as bandaid ships it; `LARP_ARENA_KEEP=0` is the way back.
+        let mb: u64 = crate::ktest::pack_switch(crate::ktest::Pack::B, "LARP_ARENA_KEEP", "256")
+            .and_then(|v| v.trim().parse().ok())
+            .unwrap_or(0);
+        let pages = (mb.min(1 << 20) << 20) / PAGE as u64;
+        if pages > 0 {
+            tracing::info!(
+                mb,
+                "streamed memory: up to {mb} MB of the arena given back stays committed, without a decommit and a fresh \
+                 commit (LARP_ARENA_KEEP)"
+            );
+        }
+        pages as u32
+    })
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -453,6 +486,47 @@ impl State {
             runs: std::array::from_fn(|_| std::array::from_fn(|_| BTreeSet::new())),
             resting: Vec::new(),
             counted: 0,
+            kept_bits: vec![0; (pages as usize).div_ceil(64)],
+            kept: 0,
+        }
+    }
+
+    /// The `pages` committed pages from `page`, of a block or small page
+    /// going back to the free ones: kept committed while [`keep_pages`]
+    /// has room, else decommitted ([`State::decommit`]).
+    fn let_go(&mut self, page: u32, pages: u32) {
+        let keep = keep_pages();
+        if keep > 0 && self.kept + pages <= keep {
+            for p in page..page + pages {
+                let (w, b) = ((p / 64) as usize, p % 64);
+                if let Some(word) = self.kept_bits.get_mut(w)
+                    && *word & 1 << b == 0
+                {
+                    *word |= 1 << b;
+                    self.kept += 1;
+                }
+            }
+            add(KEPT_GIVEN, 1);
+            return;
+        }
+        self.decommit(page, pages);
+    }
+
+    /// Pages from `page` handed out again: those kept committed are no
+    /// more counted as kept.
+    fn unkeep(&mut self, page: u32, pages: u32) {
+        if self.kept == 0 {
+            return;
+        }
+        for p in page..page + pages {
+            let (w, b) = ((p / 64) as usize, p % 64);
+            if let Some(word) = self.kept_bits.get_mut(w)
+                && *word & 1 << b != 0
+            {
+                *word &= !(1 << b);
+                self.kept -= 1;
+                add(KEPT_TAKEN, 1);
+            }
         }
     }
 
@@ -468,8 +542,8 @@ impl State {
     }
 
     /// Whether a storage read still writes the block of 2^`order` pages at
-    /// `page`. Asks the scheduler's destination index with the allocator's
-    /// lock held: counted, with its time.
+    /// `page`. Each ask walks the storage requests under the scheduler's
+    /// lock, with this allocator's held: counted, with its time.
     fn written(&self, page: u32, order: usize) -> bool {
         let Some(f) = IN_FLIGHT.get() else { return false };
         let started = std::time::Instant::now();
@@ -487,7 +561,7 @@ impl State {
             self.resting.push((page, order, committed));
             add(RESTED, 1);
         } else {
-            self.decommit(page, committed);
+            self.let_go(page, committed);
             self.buddy.give(page, order);
         }
     }
@@ -502,7 +576,7 @@ impl State {
             if self.written(page, order) {
                 self.resting.push((page, order, committed));
             } else {
-                self.decommit(page, committed);
+                self.let_go(page, committed);
                 self.buddy.give(page, order);
             }
         }
@@ -510,7 +584,7 @@ impl State {
 
     /// Commits `pages` pages from `page`, which a hand-out takes from the
     /// free ones (none of them committed); false if the host refused.
-    fn commit(&self, page: u32, pages: u32) -> bool {
+    fn commit(&mut self, page: u32, pages: u32) -> bool {
         use windows_sys::Win32::System::Memory::{MEM_COMMIT, PAGE_READWRITE, VirtualAlloc};
         let _zone = larp_tracy::zone_fine!("streamed: arena pages committed");
         let started = std::time::Instant::now();
@@ -528,7 +602,10 @@ impl State {
             return false;
         }
         add(COMMITS, 1);
-        COMMITTED.fetch_add(len as u64, Relaxed);
+        // Pages kept committed (`keep_pages`) were counted already.
+        let kept_before = self.kept;
+        self.unkeep(page, pages);
+        COMMITTED.fetch_add(len as u64 - u64::from(kept_before - self.kept) * PAGE as u64, Relaxed);
         true
     }
 
@@ -968,7 +1045,11 @@ const SYSTEM_NS: usize = 24;
 /// the nanoseconds in them.
 const IN_FLIGHT_ASKS: usize = 25;
 const IN_FLIGHT_NS: usize = 26;
-const COUNTS: usize = 27;
+/// bandaid (`keep_pages`): blocks and small pages given back kept
+/// committed, and kept pages handed out again.
+const KEPT_GIVEN: usize = 27;
+const KEPT_TAKEN: usize = 28;
+const COUNTS: usize = 29;
 
 static FRAME: [AtomicU64; COUNTS] = [const { AtomicU64::new(0) }; COUNTS];
 static BREACHES: AtomicU64 = AtomicU64::new(0);

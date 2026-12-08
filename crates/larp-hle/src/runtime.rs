@@ -204,19 +204,26 @@ pub fn use_console_timers() {
         PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION, PROCESS_POWER_THROTTLING_STATE,
         ProcessPowerThrottling, SetProcessInformation,
     };
+    // bandaid (dsvk, GPL-3.0), `LARP_QOS=high` (pack C, on): the process also opts out of the system's throttling
+    // of its execution speed, which is how a process tags itself High quality of service whatever its window's
+    // state (a window in focus is High, one only visible Medium, one covered or minimized Low).
+    let qos = larp_gpu::ktest::pack_switch(larp_gpu::ktest::Pack::C, "LARP_QOS", "high").is_some_and(|v| v.trim() == "high");
     let keep = PROCESS_POWER_THROTTLING_STATE {
         Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
-        ControlMask: PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION,
+        ControlMask: PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION
+            | if qos { windows_sys::Win32::System::Threading::PROCESS_POWER_THROTTLING_EXECUTION_SPEED } else { 0 },
         StateMask: 0,
     };
     // SAFETY: plain process settings; `keep` outlives the call.
-    unsafe {
-        SetProcessInformation(
+    let set = unsafe {
+        let set = SetProcessInformation(
             GetCurrentProcess(),
             ProcessPowerThrottling,
             (&raw const keep).cast(),
             size_of_val(&keep) as u32,
         );
         timeBeginPeriod(1);
-    }
+        set
+    };
+    tracing::info!(qos, taken = set != 0, "process power throttling: execution speed {} (LARP_QOS=high, pack C)", if qos { "asked High" } else { "left to the system" });
 }

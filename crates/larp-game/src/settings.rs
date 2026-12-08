@@ -36,6 +36,9 @@ pub enum TestOpt {
     TiledShadows,
     HostFloat,
     ChildGuard,
+    PackB,
+    PackC,
+    PackD,
 }
 
 /// What an option sets.
@@ -537,6 +540,36 @@ pub const SETTINGS: &[Setting] = &[
         target: Target::Test(TestOpt::HostFloat),
         choices: SWITCH,
         when: When::Start("the translated shaders are made with it and cached: precompile again"),
+        env: None,
+    },
+    Setting {
+        key: "pack_b",
+        page: Page::Test,
+        label: "Paket B: kopyalar/heap/bellek",
+        about: "[LARP_PACK_B] bandaid'in kopya, heap, parca ve bellek anahtarlari (ARENA_KEEP=256, ...). Varsayilan ACIK (bandaid'in varsayilanlari); sorun olursa kapat. Yeniden baslatinca.",
+        target: Target::Test(TestOpt::PackB),
+        choices: SWITCH,
+        when: When::Start("read once at the start"),
+        env: None,
+    },
+    Setting {
+        key: "pack_c",
+        page: Page::Test,
+        label: "Paket C: thread yerlesimi",
+        about: "[LARP_PACK_C] bandaid'in thread yerlesimi/oncelik anahtarlari (QOS=high, ...). Varsayilan ACIK (bandaid'in varsayilanlari); sorun olursa kapat. Yeniden baslatinca.",
+        target: Target::Test(TestOpt::PackC),
+        choices: SWITCH,
+        when: When::Start("the process's and its threads' priorities are set once, at the start"),
+        env: None,
+    },
+    Setting {
+        key: "pack_d",
+        page: Page::Test,
+        label: "Paket D: pipeline/ses/depolama",
+        about: "[LARP_PACK_D] bandaid'in kucuk anahtarlari (D3D12_BACKGROUND=0, ...). Varsayilan ACIK (bandaid'in varsayilanlari); sorun olursa kapat. Yeniden baslatinca.",
+        target: Target::Test(TestOpt::PackD),
+        choices: SWITCH,
+        when: When::Start("read once at the start"),
         env: None,
     },
     Setting {

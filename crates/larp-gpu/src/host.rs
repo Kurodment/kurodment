@@ -2082,6 +2082,20 @@ fn create() -> windows::core::Result<Host> {
         crate::aftermath::initialize(&device);
         let dynamic_depth_bias = enhanced_barriers(&device)?;
         tracing::info!(dynamic_depth_bias, "host shadow pipelines");
+        // bandaid (dsvk, GPL-3.0), `LARP_D3D12_BACKGROUND=0` (pack D, on): the runtime's background work is switched
+        // off, so the "D3D Background Thread"s' bursts (the driver compiling shaders again, the freeing of objects)
+        // do not take the processor from the frame. Set `LARP_D3D12_BACKGROUND=1` to leave it as it is.
+        if crate::ktest::pack_switch(crate::ktest::Pack::D, "LARP_D3D12_BACKGROUND", "0").is_some_and(|v| v.trim() == "0")
+            && let Ok(device6) = device.cast::<ID3D12Device6>()
+        {
+            let set = device6.SetBackgroundProcessingMode(
+                D3D12_BACKGROUND_PROCESSING_MODE_DISABLE_BACKGROUND_WORK,
+                D3D12_MEASUREMENTS_ACTION_KEEP_ALL,
+                None,
+                None,
+            );
+            tracing::info!(ok = set.is_ok(), "the host's background shader work is switched off (LARP_D3D12_BACKGROUND=0, pack D)");
+        }
         // The runtime's background work (the driver compiling shaders again
         // on the "D3D Background Thread"s, for minutes after pipelines were
         // made or loaded) is left as it is: while those threads ran, the

@@ -16,6 +16,57 @@ use std::ffi::c_void;
 use std::sync::Mutex;
 
 use opus_pure::OpusDecoder;
+
+/// bandaid (dsvk, GPL-3.0), `LARP_OPUS=lib` (pack D, on; `LARP_OPUS=pure` or `0` is the way back): Opus packets are
+/// decoded with the reference library (libopus 1.5.2, BSD-3-Clause, `larp_opus`, built from `third-party/opus-1.5.2`
+/// with its own x86 fast paths chosen at run time) instead of opus-pure. Read once.
+enum Dec {
+    Pure(OpusDecoder),
+    Lib(larp_opus::Decoder),
+}
+
+fn opus_lib() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = larp_gpu::ktest::pack_switch(larp_gpu::ktest::Pack::D, "LARP_OPUS", "lib").is_some_and(|v| v.trim() == "lib");
+        tracing::info!(on, "audio decoder: Opus packets decoded with libopus 1.5.2 (LARP_OPUS, pack D)");
+        on
+    })
+}
+
+impl Dec {
+    fn new(rate: u32, channels: usize) -> Option<Dec> {
+        if opus_lib() {
+            match larp_opus::Decoder::new(rate, channels) {
+                Ok(d) => return Some(Dec::Lib(d)),
+                Err(e) => tracing::warn!(error = e.0, "audio decoder: libopus refused a stream; opus-pure is used for it"),
+            }
+        }
+        OpusDecoder::new(rate as i32, channels).ok().map(Dec::Pure)
+    }
+
+    fn channels(&self) -> usize {
+        match self {
+            Dec::Pure(d) => d.channels(),
+            Dec::Lib(d) => d.channels(),
+        }
+    }
+
+    fn reset_state(&mut self) {
+        match self {
+            Dec::Pure(d) => drop(d.reset_state()),
+            Dec::Lib(d) => drop(d.reset_state()),
+        }
+    }
+
+    /// The frames decoded per channel; an error is a bad packet.
+    fn decode(&mut self, packet: &[u8], max: usize, pcm: &mut [f32]) -> Result<usize, ()> {
+        match self {
+            Dec::Pure(d) => d.decode(packet, max, pcm).map_err(drop),
+            Dec::Lib(d) => d.decode(packet, max, pcm).map_err(drop),
+        }
+    }
+}
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
 use windows_sys::Win32::System::Threading::{CreateEventW, SetEvent};
 
@@ -385,7 +436,7 @@ fn report(id: &CommandId, process: u32, result: &ApuResult) {
 /// An active stream: its Opus decoder (decoding kinds) and its converter
 /// (converting kinds).
 struct Stream {
-    decoder: Option<OpusDecoder>,
+    decoder: Option<Dec>,
     converter: Option<Converter>,
 }
 
@@ -397,7 +448,7 @@ impl Stream {
         let channels = channels as usize;
         let decoder = match process {
             CONVERT_PCM => None,
-            _ => Some(OpusDecoder::new(48_000, channels).ok()?),
+            _ => Some(Dec::new(48_000, channels)?),
         };
         let converter = (process != DECODE_OPUS).then(|| Converter::new(channels, start_pitch));
         Some(Stream { decoder, converter })
@@ -407,7 +458,7 @@ impl Stream {
     /// `XApuCommandOptions::Decoder` the decoder only.
     fn reset(&mut self, decoder_only: bool) {
         if let Some(d) = &mut self.decoder {
-            let _ = d.reset_state();
+            d.reset_state();
         }
         if let Some(c) = &mut self.converter
             && !decoder_only
@@ -612,7 +663,7 @@ fn opus_log(connection: *const Connection, stream: usize, frames: Option<u32>) {
 
 /// Decodes one packet into the command's output buffer, keeping the frames
 /// from `first_frame` on, at most `frame_count` of them.
-fn process(decoder: &mut OpusDecoder, options: u32, command: &Process, result: &mut ApuResult) {
+fn process(decoder: &mut Dec, options: u32, command: &Process, result: &mut ApuResult) {
     let channels = decoder.channels();
     let (input, input_length) = (command.input, command.input_length);
     let (output, output_length) = (command.output, command.output_length);
