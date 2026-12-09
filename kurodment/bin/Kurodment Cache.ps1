@@ -1,4 +1,4 @@
-﻿# Kurodment: shared helpers of the launcher (bin\Kurodment.ps1): hardware, the game's folder, the cache folder,
+# Kurodment: shared helpers of the launcher (bin\Kurodment.ps1): hardware, the game's folder, the cache folder,
 # the F10 file (read only), and the launch spec: which environment variables and arguments a run gets.
 # The launcher's own look comes from Thanos-Larp's launcher (GPL-3.0); the settings, their LARP_* variables and the
 # run itself are Kurodment's (see LAUNCHER-MAP.md).
@@ -166,7 +166,7 @@ $script:KurodmentMap = @(
     [pscustomobject]@{ Key = 'TiledShadows';     Env = 'LARP_TILED_SHADOWS';       Map = [ordered]@{ 'F10 / default' = $null; 'Pairs' = 'pairs'; 'Off' = 'off' }; F10 = 'tiled_shadows' }
     [pscustomobject]@{ Key = 'PicResolution'; Env = 'LARP_RESOLUTION'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; '3840x2160' = '3840x2160'; '2560x1440' = '2560x1440'; '1920x1080' = '1920x1080'; '1664x936' = '1664x936'; '1280x720' = '1280x720' } }
     [pscustomobject]@{ Key = 'PicUpscaler'; Env = 'LARP_UPSCALER'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = '0'; 'DLSS' = '1' } }
-    [pscustomobject]@{ Key = 'PicUpscalerMode'; Env = 'LARP_UPSCALER_SCALE'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'DLAA (native, no upscaling)' = '1'; 'Quality' = '0.667'; 'Balanced' = '0.58'; 'Performance' = '0.5'; 'Ultra Performance' = '0.333' } }
+    [pscustomobject]@{ Key = 'PicUpscalerMode'; Env = 'LARP_UPSCALER_SCALE'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'DLAA (native, no upscaling)' = '1'; 'Ultra Quality' = '0.77'; 'Quality' = '0.667'; 'Balanced' = '0.58'; 'Performance' = '0.5'; 'Ultra Performance' = '0.333' } }
     [pscustomobject]@{ Key = 'PicSharpening'; Env = 'LARP_SHARPENING'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = 'off'; '0.2' = '0.2'; '0.4' = '0.4'; '0.6' = '0.6'; '0.8' = '0.8'; '1.0' = '1' } }
     [pscustomobject]@{ Key = 'PicFrameGeneration'; Env = 'LARP_FRAME_GENERATION'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = 'off'; '2x' = '2x'; '3x' = '3x'; '4x' = '4x'; '5x' = '5x'; '6x' = '6x' } }
     [pscustomobject]@{ Key = 'PicFrameGenerator'; Env = 'LARP_FRAME_GENERATOR'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'DLSS (Streamline)' = 'dlss' } }
@@ -175,6 +175,56 @@ $script:KurodmentMap = @(
     [pscustomobject]@{ Key = 'PicTextureDetail'; Env = 'LARP_TEXTURE_DETAIL'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Full' = '0'; '1 level down' = '1'; '2 levels down' = '2' } }
 )
 
+# Rows made from this table alone (Gen = $true): the launcher builds their controls, the settings default and the
+# search from these fields, so a new row is one entry here. Title/Help/Default/Off/When are shown under the row.
+$script:KurodmentExtra = @(
+    [pscustomobject]@{ Gen = $true; Key = 'NvUserZero'; Env = 'LARP_NV_USER_ZERO'; F10 = 'nv_user_zero'
+        Title = 'NVIDIA stale-constant guard'
+        Help = 'Stops objects turning black, grey or flickering on NVIDIA cards: the driver handed some pixel programs the values of an older draw.'
+        Default = 'On (NVIDIA cards only)'; Off = 'choose Off, or LARP_NV_USER_ZERO=0'; When = 'Next start and a new precompile (the translated shaders change).'
+        Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' } }
+    [pscustomobject]@{ Gen = $true; Key = 'WcKeep'; Env = 'LARP_WC_KEEP'; F10 = 'wc_keep'
+        Title = 'Keep freed write-combined pages'
+        Help = 'The title''s write-combined heap keeps the pages of a freed allocation (up to 64 MB) instead of committing them again.'
+        Default = 'On'; Off = 'choose Off, or LARP_WC_KEEP=0'; When = 'Next start.'
+        Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' } }
+    [pscustomobject]@{ Gen = $true; Key = 'MemorySaver'; Env = 'LARP_MEMORY_SAVER'; F10 = 'memory_saver'
+        Title = 'Memory saver'
+        Help = 'Idle copies held in the PC''s memory are let go after 5 seconds instead of 10.'
+        Default = 'On'; Off = 'choose Off, or LARP_MEMORY_SAVER=0'; When = 'Next start.'
+        Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' } }
+    [pscustomobject]@{ Gen = $true; Key = 'ResidencyPriority'; Env = 'LARP_RESIDENCY_PRIORITY'; F10 = 'residency_priority'
+        Title = 'Video memory priorities'
+        Help = 'Render targets and depth buffers stay resident ahead of streamed textures and staging memory when the card runs short.'
+        Default = 'On'; Off = 'choose Off, or LARP_RESIDENCY_PRIORITY=0'; When = 'Next start.'
+        Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' } }
+)
+$script:KurodmentMap = @($script:KurodmentMap) + @($script:KurodmentExtra)
+# The rows that were once drawn by hand in the window: their text now lives here (Title, Help, When come from the old
+# panels); with Gen they are built like the rows above. Default / Off say where to look and how to switch off.
+$script:KurodmentRowInfo = @{
+    IndirectWait = @{ Title = 'Indirect wait'; Help = 'Indirect draws wait for their pipelines: no device-removed.'; When = 'Live in F10.' }
+    SkipEmptyLists = @{ Title = 'Skip empty lists'; Help = 'Lists that hold nothing are not sent to the GPU.'; When = 'Live in F10.' }
+    CompileAsync = @{ Title = 'Async pipeline compile'; Help = 'A draw whose pipeline is not made yet is skipped.'; When = 'Live in F10.' }
+    PipelineWaitMs = @{ Title = 'Pipeline wait budget'; Help = 'Per-frame wait for pipelines in ms; Off = unlimited.'; When = 'Live in F10.' }
+    EvenPacing = @{ Title = 'Even frame pacing'; Help = 'Frames begin at least one interval apart.'; When = 'Live in F10.' }
+    SlNeutralCamera = @{ Title = 'Frame gen camera'; Help = 'DLSS frame generation leaves the camera''s motion to the motion vectors (less edge ghosting?).'; When = 'Live in F10.' }
+    PlacedPadding = @{ Title = 'Placed view padding'; Help = 'Keeps memory flat in long sessions.'; When = 'Next start.' }
+    HostFloat = @{ Title = 'NVIDIA float forms'; Help = 'No measurement upstream; off.'; When = 'Next start AND a new precompile: the translated shaders change.' }
+    ChildGuard = @{ Title = 'Child entity guard'; Help = 'On by default; turn off if something misbehaves.'; When = 'Next start.' }
+    TiledShadows = @{ Title = 'Tiled shadow form'; Help = 'Pairs: no blocks in local-light shadows. Precompile after a change.'; When = 'Next start.' }
+}
+foreach ($m in $script:KurodmentMap) {
+    if ($script:KurodmentRowInfo.ContainsKey($m.Key)) {
+        $i = $script:KurodmentRowInfo[$m.Key]
+        Add-Member -InputObject $m -NotePropertyName Gen -NotePropertyValue $true -Force
+        Add-Member -InputObject $m -NotePropertyName Title -NotePropertyValue $i.Title -Force
+        Add-Member -InputObject $m -NotePropertyName Help -NotePropertyValue $i.Help -Force
+        Add-Member -InputObject $m -NotePropertyName When -NotePropertyValue $i.When -Force
+        Add-Member -InputObject $m -NotePropertyName Default -NotePropertyValue 'the build''s default: see the row in F10 > Kurodment Test' -Force
+        Add-Member -InputObject $m -NotePropertyName Off -NotePropertyValue 'choose Off (or set the variable to 0)' -Force
+    }
+}
 function Get-KurodmentLaunchSpec {
     param([hashtable]$Settings, [string]$RootDir, [string]$BinDir)
     $vars = [ordered]@{}

@@ -1,5 +1,17 @@
 # Değişiklikler
 
+## 2026-12-09 (v1.0.0)
+
+- Motor: kararlılık ve hız düzeltmeleri. NVIDIA'da siyah/gri/titreyen nesneleri önleyen koruma (`LARP_NV_USER_ZERO`, açık; çeviri değişir: precompile gerekir),
+  write-combined heap sayfa tutma (`LARP_WC_KEEP`), bellek tasarrufu (`LARP_MEMORY_SAVER`), WDDM bellek öncelikleri (`LARP_RESIDENCY_PRIORITY`),
+  indirect clamp, kayıt sınırları ve descriptor yarışları düzeltmeleri, kısmi root constant güncellemesi, heapfeed birleştirme, dosya yolu düzeltmeleri.
+- Ses: XMA çözücünün taşıma verisi artık oyunun arabelleğine tam yazılmıyor (küçük arabellekte reddediliyor, büyük blokta taşıyordu); arabellekte yalnız 16 baytlık işaretçi var, ses geçişleri soğuk çözülmüyor.
+- Bu anahtarların her biri F10 > Kurodment Test sayfasında ve ortam değişkeniyle kapatılabilir.
+- Launcher: bütün anahtar satırları tek tablodan üretilir (açıklama, varsayılan, nasıl kapatılır, arama); yeni dört satır; başsız testler.
+- F10 > Picture ve launcher: yükseltici modu "ultra quality" (çıkış boyutunun %77'si).
+- Derleme: `kurodment\Build-Release.ps1` programın içinde derleyen makinenin hiçbir yolunu bırakmaz.
+- Not: bu sürümde ölçülmüş bir FPS kazancı iddia edilmez; alınan değişiklikler kaynaklarında test edilmiş olanlardır.
+
 ## 2026-12-09 (v0.3.0)
 
 - Launcher: "NVIDIA and display" sayfasında yeni "Picture" kartı: çözünürlük, DLSS modu (**DLAA dahil**), keskinlik, kare üretimi,

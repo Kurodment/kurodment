@@ -12,8 +12,13 @@ pub const ROOT_MARKER: &str = ".larp-root";
 
 /// The source tree this binary was compiled from.
 fn compiled_workspace_root() -> PathBuf {
-    // crates/larp-core -> workspace root
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+    // crates/larp-core -> workspace root. A release build (kurodment/Build-Release.ps1) names no path of
+    // its builder: it sets KURODMENT_SOURCE_ROOT to a placeholder, and the marker-file check below still holds.
+    let manifest = match option_env!("KURODMENT_SOURCE_ROOT") {
+        Some(root) => root,
+        None => env!("CARGO_MANIFEST_DIR"),
+    };
+    Path::new(manifest).join("..").join("..")
 }
 
 #[derive(Debug, thiserror::Error)]

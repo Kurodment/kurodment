@@ -119,6 +119,7 @@ pub mod skodar;
 pub mod streamline;
 pub mod vendor;
 pub mod regions;
+pub mod residency;
 pub mod resource;
 pub mod root;
 pub mod rootsize;

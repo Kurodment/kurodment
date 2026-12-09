@@ -245,6 +245,16 @@ pub fn set(opt: Opt, value: Option<f64>) -> String {
     now
 }
 
+/// F10's choice of `LARP_NV_USER_ZERO` (NVIDIA user-data rows), given at the start (`larp_shader`).
+pub fn set_nv_user_zero(value: Option<f64>) {
+    larp_shader::emit::set_nv_user_zero(value);
+}
+
+/// F10's choice of `LARP_MEMORY_SAVER`, given at the start.
+pub fn set_memory_saver(value: Option<f64>) {
+    crate::host::set_saver_choice(value);
+}
+
 /// F10's choice of `LARP_HOST_FLOAT` (NVIDIA float forms), given at the start (`larp_shader`).
 pub fn set_host_float(value: Option<f64>) {
     larp_shader::emit::set_host_float(value.map(|v| if v >= 0.5 { 0b111 } else { 0 }));

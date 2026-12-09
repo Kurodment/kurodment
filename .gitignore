@@ -1,5 +1,6 @@
 # Build output
 target/
+target-release/
 
 # The player's and the run's data: never in the repository
 cache/
