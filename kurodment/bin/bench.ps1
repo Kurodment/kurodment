@@ -11,7 +11,7 @@
 #   6. the game is closed.
 # Start it only with no game and no precompile running, after builds and tests are done (idle CPU).
 param([string]$Pack = 'unnamed', [int]$WorldDraws = 1000, [int]$WarmupSec = 10, [int]$MeasureSec = 90, [int]$GiveUpSec = 200,
-      [int]$MoveSec = 90, [double]$TurnRate = 0.25, [double]$TurnFirst = 1.2, [switch]$NoMoving)
+      [int]$MoveSec = 90, [double]$TurnRate = 0.25, [double]$TurnFirst = 1.2, [switch]$NoMoving, [switch]$NoShots)
 $root = Split-Path $PSScriptRoot -Parent
 if (Get-Process Kurodment -ErrorAction SilentlyContinue) { "bench: Kurodment is already running; not starting."; exit 2 }
 $env:KURO_QUICK = '1'
@@ -37,6 +37,7 @@ Add-Type -AssemblyName System.Drawing
 $shotDir = Join-Path $root 'logs\bench-shots'; New-Item -ItemType Directory -Force $shotDir | Out-Null
 $shots = @{}
 function Save-Shot([string]$Name) {
+    if ($NoShots) { return }
     try {
         $b = New-Object Drawing.Bitmap $screen.Width, $screen.Height; $g = [Drawing.Graphics]::FromImage($b)
         $g.CopyFromScreen($screen.Left, $screen.Top, 0, 0, $b.Size); $g.Dispose()

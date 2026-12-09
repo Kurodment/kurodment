@@ -1,5 +1,14 @@
 # Değişiklikler
 
+## 2026-12-09 (v0.3.0)
+
+- Launcher: "NVIDIA and display" sayfasında yeni "Picture" kartı: çözünürlük, DLSS modu (**DLAA dahil**), keskinlik, kare üretimi,
+  kare üreteci, Reflex, pozlama ve doku detayı launcher'dan seçilir; seçim oyuna `LARP_*` değişkeni olarak gider ve F10'daki
+  değerin üstünde kazanır ("Game default" = F10 karar verir). Launcher `settings.ini`'ye yazmaz.
+- F10 > Picture > Upscaler mode: `dlaa` seçeneği (çıkış boyutunda çizim, yalnız kenar temizliği).
+- "Apply recommended settings" Picture satırlarını "Game default"a döndürür.
+- Motor değişmedi: bu sürümde ölçülmüş bir FPS kazancı yok (gece ayar taraması ve üç aday değişiklik ölçütü geçmedi, alınmadı).
+
 ## 2026-12-08 (ikinci tur)
 
 - Alınan düzeltmeler: kararlılık (display'siz adaptörde blob'lar kalıcı, RT index buffer boyutu, replay TLS, fence referansı,

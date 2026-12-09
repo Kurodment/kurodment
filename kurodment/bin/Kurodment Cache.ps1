@@ -75,6 +75,7 @@ function Get-KurodmentRecommended {
     if ($Hw.VramGB -gt 0 -and $Hw.VramGB -lt 12) { $why.Add("Card memory budget $($rec.CardBudget) MB: about 2/3 of $($Hw.VramGB) GB, so the card does not run out of room.") }
     # The switch rows go back to the published defaults of the forks (F10 keeps the emergency switches).
     foreach ($m in $script:KurodmentMap) { if ($m.F10 -and $m.Key -ne 'TiledShadows') { $rec[$m.Key] = 'F10 / default' } }
+    foreach ($m in $script:KurodmentMap) { if ($m.Pic) { $rec[$m.Key] = 'Game default' } }
     $rec.Diag = 'Off'; $rec.PerfLog = 'Off'; $rec.Report = 'On'
     $why.Add('Switch rows at "F10 / default" (the forks'' published values), diagnostics off.')
     $why.Add('In the game (F10 > Picture): output 1080p with DLSS Quality; 4K and Series X are card-bound.')
@@ -163,6 +164,15 @@ $script:KurodmentMap = @(
     [pscustomobject]@{ Key = 'HostFloat';        Env = 'LARP_HOST_FLOAT';          Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' }; F10 = 'host_float' }
     [pscustomobject]@{ Key = 'ChildGuard';       Env = 'LARP_CHILD_GUARD';         Map = [ordered]@{ 'F10 / default' = $null; 'On' = '1'; 'Off' = '0' }; F10 = 'child_guard' }
     [pscustomobject]@{ Key = 'TiledShadows';     Env = 'LARP_TILED_SHADOWS';       Map = [ordered]@{ 'F10 / default' = $null; 'Pairs' = 'pairs'; 'Off' = 'off' }; F10 = 'tiled_shadows' }
+    [pscustomobject]@{ Key = 'PicResolution'; Env = 'LARP_RESOLUTION'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; '3840x2160' = '3840x2160'; '2560x1440' = '2560x1440'; '1920x1080' = '1920x1080'; '1664x936' = '1664x936'; '1280x720' = '1280x720' } }
+    [pscustomobject]@{ Key = 'PicUpscaler'; Env = 'LARP_UPSCALER'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = '0'; 'DLSS' = '1' } }
+    [pscustomobject]@{ Key = 'PicUpscalerMode'; Env = 'LARP_UPSCALER_SCALE'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'DLAA (native, no upscaling)' = '1'; 'Quality' = '0.667'; 'Balanced' = '0.58'; 'Performance' = '0.5'; 'Ultra Performance' = '0.333' } }
+    [pscustomobject]@{ Key = 'PicSharpening'; Env = 'LARP_SHARPENING'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = 'off'; '0.2' = '0.2'; '0.4' = '0.4'; '0.6' = '0.6'; '0.8' = '0.8'; '1.0' = '1' } }
+    [pscustomobject]@{ Key = 'PicFrameGeneration'; Env = 'LARP_FRAME_GENERATION'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = 'off'; '2x' = '2x'; '3x' = '3x'; '4x' = '4x'; '5x' = '5x'; '6x' = '6x' } }
+    [pscustomobject]@{ Key = 'PicFrameGenerator'; Env = 'LARP_FRAME_GENERATOR'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'DLSS (Streamline)' = 'dlss' } }
+    [pscustomobject]@{ Key = 'PicReflex'; Env = 'LARP_REFLEX'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Off' = 'off'; 'On' = 'on'; 'Boost' = 'boost' } }
+    [pscustomobject]@{ Key = 'PicExposure'; Env = 'LARP_EXPOSURE'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; '-1.0' = '-1.0'; '-0.5' = '-0.5'; '0.0' = '0.0'; '+0.5' = '0.5'; '+1.0' = '1.0' } }
+    [pscustomobject]@{ Key = 'PicTextureDetail'; Env = 'LARP_TEXTURE_DETAIL'; Pic = $true; Map = [ordered]@{ 'Game default' = $null; 'Full' = '0'; '1 level down' = '1'; '2 levels down' = '2' } }
 )
 
 function Get-KurodmentLaunchSpec {
